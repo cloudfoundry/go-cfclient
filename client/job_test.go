@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
 
@@ -15,13 +16,13 @@ func TestJobs(t *testing.T) {
 	job := g.Job("COMPLETE").JSON
 	jobProcessing := g.Job("PROCESSING").JSON
 	jobFailed := g.JobFailed().JSON
-	pollingOpts := &PollingOptions{
+	pollingOpts := &client.PollingOptions{
 		FailedState:   "FAILED",
 		Timeout:       time.Second,
 		CheckInterval: time.Nanosecond,
 	}
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Get job",
 			Route: testutil.MockRoute{
@@ -31,7 +32,7 @@ func TestJobs(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: job,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Jobs.Get(context.Background(), "c33a5caf-77e0-4d6e-b587-5555d339bc9a")
 			},
 		},
@@ -43,7 +44,7 @@ func TestJobs(t *testing.T) {
 				Output:   []string{jobProcessing, job},
 				Statuses: []int{http.StatusOK, http.StatusOK},
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.Jobs.PollComplete(context.Background(), "c33a5caf-77e0-4d6e-b587-5555d339bc9a", pollingOpts)
 				return nil, err
 			},
@@ -56,7 +57,7 @@ func TestJobs(t *testing.T) {
 				Output:   []string{jobProcessing, jobFailed},
 				Statuses: []int{http.StatusOK, http.StatusOK},
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.Jobs.PollComplete(context.Background(), "40e49716-44a3-4ae9-9926-d1a804acf70c", pollingOpts)
 				require.Error(t, err)
 				require.ErrorContains(t, err, "received state FAILED while waiting for async process")
@@ -67,5 +68,5 @@ func TestJobs(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

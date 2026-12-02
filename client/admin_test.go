@@ -1,15 +1,16 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
 
 func TestAdmin(t *testing.T) {
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Clear buildpack cache",
 			Route: testutil.MockRoute{
@@ -19,10 +20,10 @@ func TestAdmin(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Admin.ClearBuildpackCache(context.Background())
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

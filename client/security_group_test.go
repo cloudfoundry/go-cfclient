@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -14,7 +15,7 @@ func TestSecurityGroups(t *testing.T) {
 	sg := g.SecurityGroup().JSON
 	sg2 := g.SecurityGroup().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Bind running security group",
 			Route: testutil.MockRoute{
@@ -35,7 +36,7 @@ func TestSecurityGroups(t *testing.T) {
 				PostForm: `{ "data": [{ "guid": "4ec12cde-e755-4220-9964-65c44c6362b1" }, { "guid": "ef498123-7641-44f2-8591-e737c2f96207" }] }`,
 			},
 			Expected: `["4ec12cde-e755-4220-9964-65c44c6362b1", "ef498123-7641-44f2-8591-e737c2f96207"]`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.BindRunningSecurityGroup(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26", []string{
 					"4ec12cde-e755-4220-9964-65c44c6362b1", "ef498123-7641-44f2-8591-e737c2f96207",
 				})
@@ -61,7 +62,7 @@ func TestSecurityGroups(t *testing.T) {
 				PostForm: `{ "data": [{ "guid": "4ec12cde-e755-4220-9964-65c44c6362b1" }, { "guid": "ef498123-7641-44f2-8591-e737c2f96207" }] }`,
 			},
 			Expected: `["4ec12cde-e755-4220-9964-65c44c6362b1", "ef498123-7641-44f2-8591-e737c2f96207"]`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.BindStagingSecurityGroup(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26", []string{
 					"4ec12cde-e755-4220-9964-65c44c6362b1", "ef498123-7641-44f2-8591-e737c2f96207",
 				})
@@ -94,7 +95,7 @@ func TestSecurityGroups(t *testing.T) {
 				}`,
 			},
 			Expected: sg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.SecurityGroupCreate{
 					Name: "my-group0",
 					Rules: []*resource.SecurityGroupRule{
@@ -116,7 +117,7 @@ func TestSecurityGroups(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.Delete(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26")
 			},
 		},
@@ -128,7 +129,7 @@ func TestSecurityGroups(t *testing.T) {
 				Output:   g.Single(sg),
 				Status:   http.StatusOK},
 			Expected: sg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.Get(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26")
 			},
 		},
@@ -141,7 +142,7 @@ func TestSecurityGroups(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(sg, sg2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.ListAll(context.Background(), nil)
 			},
 		},
@@ -154,7 +155,7 @@ func TestSecurityGroups(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(sg, sg2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.ListRunningForSpaceAll(context.Background(), "4ec12cde-e755-4220-9964-65c44c6362b1", nil)
 			},
 		},
@@ -167,7 +168,7 @@ func TestSecurityGroups(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(sg, sg2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SecurityGroups.ListStagingForSpaceAll(context.Background(), "4ec12cde-e755-4220-9964-65c44c6362b1", nil)
 			},
 		},
@@ -178,7 +179,7 @@ func TestSecurityGroups(t *testing.T) {
 				Endpoint: "/v3/security_groups/12e9eabb-5139-4377-a5c3-64e3cd1b6e26/relationships/running_spaces/4ec12cde-e755-4220-9964-65c44c6362b1",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.SecurityGroups.UnBindRunningSecurityGroup(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26", "4ec12cde-e755-4220-9964-65c44c6362b1")
 				return nil, err
 			},
@@ -190,7 +191,7 @@ func TestSecurityGroups(t *testing.T) {
 				Endpoint: "/v3/security_groups/12e9eabb-5139-4377-a5c3-64e3cd1b6e26/relationships/staging_spaces/4ec12cde-e755-4220-9964-65c44c6362b1",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.SecurityGroups.UnBindStagingSecurityGroup(context.Background(), "12e9eabb-5139-4377-a5c3-64e3cd1b6e26", "4ec12cde-e755-4220-9964-65c44c6362b1")
 				return nil, err
 			},
@@ -226,7 +227,7 @@ func TestSecurityGroups(t *testing.T) {
 				}`,
 			},
 			Expected: sg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.SecurityGroupUpdate{
 					Name: "my-group0",
 					GloballyEnabled: &resource.SecurityGroupGloballyEnabled{
@@ -253,7 +254,7 @@ func TestSecurityGroups(t *testing.T) {
 				PostForm: `{ "name": "my-group-with-new-name" }`,
 			},
 			Expected: sg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.SecurityGroupUpdate{
 					Name: "my-group-with-new-name",
 				}
@@ -287,7 +288,7 @@ func TestSecurityGroups(t *testing.T) {
 				}`,
 			},
 			Expected: sg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.SecurityGroupUpdate{
 					Name: "my-group0",
 					Rules: []*resource.SecurityGroupRule{
@@ -301,5 +302,5 @@ func TestSecurityGroups(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

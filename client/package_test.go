@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -63,7 +64,7 @@ func TestPackages(t *testing.T) {
 	}))
 	defer blobstoreServer.Close()
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create package",
 			Route: testutil.MockRoute{
@@ -74,7 +75,7 @@ func TestPackages(t *testing.T) {
 				PostForm: `{ "type": "bits", "relationships": { "app": { "data": { "guid": "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b" }}}}`,
 			},
 			Expected: pkg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewPackageCreate("8d1f1d2e-08b1-4a10-a8df-471a1418cb8b")
 				return c.Packages.Create(context.Background(), r)
 			},
@@ -90,7 +91,7 @@ func TestPackages(t *testing.T) {
 				PostForm:    `{ "relationships": { "app": { "data": { "guid": "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b" }}}}`,
 			},
 			Expected: pkg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.Copy(context.Background(), "66e89f29-475e-4baf-9675-40c6096c017b", "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b")
 			},
 		},
@@ -103,7 +104,7 @@ func TestPackages(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.Delete(context.Background(), "66e89f29-475e-4baf-9675-40c6096c017b")
 			},
 		},
@@ -115,7 +116,7 @@ func TestPackages(t *testing.T) {
 				Status:           http.StatusFound,
 				RedirectLocation: blobstoreServer.URL,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				reader, err := c.Packages.Download(context.Background(), "66e89f29-475e-4baf-9675-40c6096c017b")
 				require.NoError(t, err)
 				buf := new(strings.Builder)
@@ -134,7 +135,7 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: pkg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.Get(context.Background(), "66e89f29-475e-4baf-9675-40c6096c017b")
 			},
 		},
@@ -147,7 +148,7 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(pkg),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				ds, _, err := c.Packages.List(context.Background(), nil)
 				return ds, err
 			},
@@ -160,7 +161,7 @@ func TestPackages(t *testing.T) {
 				Output:   g.Paged([]string{pkg, pkg2}, []string{pkg3, pkg4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(pkg, pkg2, pkg3, pkg4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.ListAll(context.Background(), nil)
 			},
 		},
@@ -173,7 +174,7 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(pkg),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				ds, _, err := c.Packages.ListForApp(context.Background(), "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b", nil)
 				return ds, err
 			},
@@ -187,7 +188,7 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(pkg, pkg2, pkg3),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.ListForAppAll(context.Background(), "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b", nil)
 			},
 		},
@@ -200,7 +201,7 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: pkg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Packages.Update(context.Background(), "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b", &resource.PackageUpdate{})
 			},
 		},
@@ -213,11 +214,11 @@ func TestPackages(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: pkg,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				zipFile := strings.NewReader("package")
 				return c.Packages.Upload(context.Background(), "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b", zipFile)
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

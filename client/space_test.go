@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -21,7 +22,7 @@ func TestSpaces(t *testing.T) {
 	org2 := g.Organization().JSON
 	usageSummary := g.SpaceUsageSummary().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Assign space iso segment",
 			Route: testutil.MockRoute{
@@ -31,7 +32,7 @@ func TestSpaces(t *testing.T) {
 				Status:   http.StatusOK,
 				PostForm: `{ "data": { "guid": "443a1ea0-2403-4f0f-8c74-023a320bd1f2" }}`,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.Spaces.AssignIsolationSegment(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92", "443a1ea0-2403-4f0f-8c74-023a320bd1f2")
 				return nil, err
 			},
@@ -55,7 +56,7 @@ func TestSpaces(t *testing.T) {
 				}`,
 			},
 			Expected: space,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewSpaceCreate("my-space", "70c727ac-eef9-4e2a-aac3-975d5a0a0f15")
 				return c.Spaces.Create(context.Background(), r)
 			},
@@ -69,7 +70,7 @@ func TestSpaces(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.Delete(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -81,7 +82,7 @@ func TestSpaces(t *testing.T) {
 				Output:   g.Single(space),
 				Status:   http.StatusOK},
 			Expected: space,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.Get(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -105,7 +106,7 @@ func TestSpaces(t *testing.T) {
 					}`},
 				Status: http.StatusOK},
 			Expected: "e4c91047-3b29-4fda-b7f9-04033e5a9c9f",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.GetAssignedIsolationSegment(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -122,7 +123,7 @@ func TestSpaces(t *testing.T) {
 			},
 			Expected:  space,
 			Expected2: org,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Spaces.GetIncludeOrganization(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -134,7 +135,7 @@ func TestSpaces(t *testing.T) {
 				Output:   g.Paged([]string{space}, []string{space2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(space, space2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.ListAll(context.Background(), nil)
 			},
 		},
@@ -156,7 +157,7 @@ func TestSpaces(t *testing.T) {
 			},
 			Expected:  g.Array(space, space2, space3, space4),
 			Expected2: g.Array(org, org2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Spaces.ListIncludeOrganizationsAll(context.Background(), nil)
 			},
 		},
@@ -168,7 +169,7 @@ func TestSpaces(t *testing.T) {
 				Output:   g.Paged([]string{user}, []string{user2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(user, user2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.ListUsersAll(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92", nil)
 			},
 		},
@@ -180,7 +181,7 @@ func TestSpaces(t *testing.T) {
 				Output:   g.Single(usageSummary),
 				Status:   http.StatusOK},
 			Expected: usageSummary,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Spaces.GetUsageSummary(context.Background(), "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -194,7 +195,7 @@ func TestSpaces(t *testing.T) {
 				PostForm: `{ "name": "new-space-name" }`,
 			},
 			Expected: space,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.SpaceUpdate{
 					Name: "new-space-name",
 				}
@@ -202,5 +203,5 @@ func TestSpaces(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

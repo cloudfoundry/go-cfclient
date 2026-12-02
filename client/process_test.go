@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -17,7 +18,7 @@ func TestProcesses(t *testing.T) {
 	process4 := g.Process().JSON
 	processStats := g.ProcessStats().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Get process",
 			Route: testutil.MockRoute{
@@ -27,7 +28,7 @@ func TestProcesses(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: process,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Processes.Get(context.Background(), "ec4ff362-60c5-47a0-8246-2a134537c606")
 			},
 		},
@@ -40,7 +41,7 @@ func TestProcesses(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: processStats,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Processes.GetStats(context.Background(), "ec4ff362-60c5-47a0-8246-2a134537c606")
 			},
 		},
@@ -53,7 +54,7 @@ func TestProcesses(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: processStats,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Processes.GetStatsForApp(context.Background(), "2a550283-9245-493e-af36-5e4b8703f896", "web")
 			},
 		},
@@ -66,7 +67,7 @@ func TestProcesses(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(process, process2, process3, process4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Processes.ListAll(context.Background(), nil)
 			},
 		},
@@ -79,7 +80,7 @@ func TestProcesses(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(process, process2, process3, process4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Processes.ListForAppAll(context.Background(), "2a550283-9245-493e-af36-5e4b8703f896", nil)
 			},
 		},
@@ -98,7 +99,7 @@ func TestProcesses(t *testing.T) {
 				  }`,
 			},
 			Expected: process,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewProcessScale().
 					WithInstances(5).
 					WithMemoryInMB(256).
@@ -136,7 +137,7 @@ func TestProcesses(t *testing.T) {
 				}`,
 			},
 			Expected: process,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewProcessUpdate().
 					WithCommand("rackup").
 					WithHealthCheckType("http").
@@ -158,10 +159,10 @@ func TestProcesses(t *testing.T) {
 				Endpoint: "/v3/processes/ec4ff362-60c5-47a0-8246-2a134537c606/instances/0",
 				Status:   http.StatusAccepted,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Processes.Terminate(context.Background(), "ec4ff362-60c5-47a0-8246-2a134537c606", 0)
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

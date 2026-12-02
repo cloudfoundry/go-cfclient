@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -16,7 +17,7 @@ func TestSidecars(t *testing.T) {
 	sidecar3 := g.Sidecar().JSON
 	sidecar4 := g.Sidecar().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create a sidecar",
 			Route: testutil.MockRoute{
@@ -32,7 +33,7 @@ func TestSidecars(t *testing.T) {
 				  }`,
 			},
 			Expected: sidecar,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewSidecarCreate("auth-sidecar", "bundle exec rackup", []string{"web", "worker"}).
 					WithMemoryInMB(300)
 				return c.Sidecars.Create(context.Background(), "631b46a1-c3b6-4599-9659-72c9fd54817f", r)
@@ -45,7 +46,7 @@ func TestSidecars(t *testing.T) {
 				Endpoint: "/v3/sidecars/319ac7e8-e34a-4b6f-89da-1753ad3ece93",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Sidecars.Delete(context.Background(), "319ac7e8-e34a-4b6f-89da-1753ad3ece93")
 			},
 		},
@@ -57,7 +58,7 @@ func TestSidecars(t *testing.T) {
 				Output:   g.Single(sidecar),
 				Status:   http.StatusOK},
 			Expected: sidecar,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Sidecars.Get(context.Background(), "319ac7e8-e34a-4b6f-89da-1753ad3ece93")
 			},
 		},
@@ -69,7 +70,7 @@ func TestSidecars(t *testing.T) {
 				Output:   g.Paged([]string{sidecar, sidecar2}, []string{sidecar3, sidecar4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(sidecar, sidecar2, sidecar3, sidecar4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Sidecars.ListForAppAll(context.Background(), "631b46a1-c3b6-4599-9659-72c9fd54817f", nil)
 			},
 		},
@@ -81,10 +82,10 @@ func TestSidecars(t *testing.T) {
 				Output:   g.Paged([]string{sidecar, sidecar2}, []string{sidecar3, sidecar4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(sidecar, sidecar2, sidecar3, sidecar4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Sidecars.ListForProcessAll(context.Background(), "0d2da177-c801-42a0-a6ca-ee4b10334954", nil)
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

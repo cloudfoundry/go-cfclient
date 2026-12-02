@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -14,7 +15,7 @@ func TestServiceBrokers(t *testing.T) {
 	sb := g.ServiceBroker().JSON
 	sb2 := g.ServiceBroker().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create service broker",
 			Route: testutil.MockRoute{
@@ -43,7 +44,7 @@ func TestServiceBrokers(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceBrokerCreate(
 					"my_service_broker",
 					"https://example.service-broker.com",
@@ -61,7 +62,7 @@ func TestServiceBrokers(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceBrokers.Delete(context.Background(), "c680ad12-1ada-4051-8f85-e859e3819c6a")
 			},
 		},
@@ -73,7 +74,7 @@ func TestServiceBrokers(t *testing.T) {
 				Output:   g.Single(sb),
 				Status:   http.StatusOK},
 			Expected: sb,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceBrokers.Get(context.Background(), "c680ad12-1ada-4051-8f85-e859e3819c6a")
 			},
 		},
@@ -85,7 +86,7 @@ func TestServiceBrokers(t *testing.T) {
 				Output:   g.Paged([]string{sb}, []string{sb2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(sb, sb2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceBrokers.ListAll(context.Background(), nil)
 			},
 		},
@@ -110,7 +111,7 @@ func TestServiceBrokers(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceBrokerUpdate().
 					WithName("my_service_broker").
 					WithURL("https://example.service-broker.com").
@@ -119,5 +120,5 @@ func TestServiceBrokers(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

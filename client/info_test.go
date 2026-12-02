@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
 
@@ -13,7 +14,7 @@ func TestInfo(t *testing.T) {
 	info := g.Info().JSON
 	usageSummary := g.InfoUsageSummary().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Get platform info",
 			Route: testutil.MockRoute{
@@ -22,7 +23,7 @@ func TestInfo(t *testing.T) {
 				Output:   g.Single(info),
 				Status:   http.StatusOK},
 			Expected: info,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Info.Get(context.Background())
 			},
 		},
@@ -34,10 +35,10 @@ func TestInfo(t *testing.T) {
 				Output:   g.Single(usageSummary),
 				Status:   http.StatusOK},
 			Expected: usageSummary,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Info.GetUsageSummary(context.Background())
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

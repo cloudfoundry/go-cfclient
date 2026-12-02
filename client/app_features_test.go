@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
 
@@ -12,7 +13,7 @@ func TestAppFeatures(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	appFeature := g.AppFeature().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Get SSH app feature",
 			Route: testutil.MockRoute{
@@ -21,7 +22,7 @@ func TestAppFeatures(t *testing.T) {
 				Output:   g.Single(appFeature),
 				Status:   http.StatusOK},
 			Expected: appFeature,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.AppFeatures.GetSSH(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -33,7 +34,7 @@ func TestAppFeatures(t *testing.T) {
 				Output:   g.SinglePaged(appFeature),
 				Status:   http.StatusOK},
 			Expected: g.Array(appFeature),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				f, _, err := c.AppFeatures.List(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 				return f, err
 			},
@@ -48,10 +49,10 @@ func TestAppFeatures(t *testing.T) {
 				PostForm: `{ "enabled": false }`,
 			},
 			Expected: appFeature,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.AppFeatures.UpdateSSH(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446", false)
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
 
@@ -14,7 +15,7 @@ func TestServiceUsages(t *testing.T) {
 	serviceUsage2 := g.ServiceUsage().JSON
 	serviceUsage3 := g.ServiceUsage().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Get service usage event",
 			Route: testutil.MockRoute{
@@ -23,7 +24,7 @@ func TestServiceUsages(t *testing.T) {
 				Output:   g.Single(serviceUsage),
 				Status:   http.StatusOK},
 			Expected: serviceUsage,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceUsageEvents.Get(context.Background(), "cb4fb5eb-9b72-4696-b7bc-666696dec1b3")
 			},
 		},
@@ -35,7 +36,7 @@ func TestServiceUsages(t *testing.T) {
 				Output:   g.Paged([]string{serviceUsage, serviceUsage2}, []string{serviceUsage3}),
 				Status:   http.StatusOK},
 			Expected: g.Array(serviceUsage, serviceUsage2, serviceUsage3),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceUsageEvents.ListAll(context.Background(), nil)
 			},
 		},
@@ -45,11 +46,11 @@ func TestServiceUsages(t *testing.T) {
 				Method:   "POST",
 				Endpoint: "/v3/service_usage_events/actions/destructively_purge_all_and_reseed",
 				Status:   http.StatusOK},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.ServiceUsageEvents.Purge(context.Background())
 				return nil, err
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -22,7 +23,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 	app4 := g.Application().JSON
 	si := g.ServiceInstance().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create app service credential binding for user provided service",
 			Route: testutil.MockRoute{
@@ -52,7 +53,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				  }`,
 			},
 			Expected: scb,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceCredentialBindingCreateApp(
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78", "e0e4417c-74ee-11ea-a604-48bf6bec2d78").
 					WithName("some-binding-name").
@@ -94,7 +95,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				  }`,
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceCredentialBindingCreateApp(
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78", "e0e4417c-74ee-11ea-a604-48bf6bec2d78").
 					WithName("some-binding-name").
@@ -114,7 +115,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.Delete(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -126,7 +127,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				Status:   http.StatusNoContent,
 			},
 			Expected: "",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.Delete(context.Background(), "db020ea1-5cd9-4e4c-80eb-5a5e02275d5c")
 			},
 		},
@@ -138,7 +139,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				Output:   g.Single(scb),
 				Status:   http.StatusOK},
 			Expected: scb,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.Get(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -150,7 +151,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				Output:   g.Single(scbd),
 				Status:   http.StatusOK},
 			Expected: scbd,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.GetDetails(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -162,7 +163,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				Output:   g.Single(`{ "foo": "bar", "foz": "baz" }`),
 				Status:   http.StatusOK},
 			Expected: `{ "foo": "bar", "foz": "baz" }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.GetParameters(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -179,7 +180,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 			Expected:  scb,
 			Expected2: app,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceCredentialBindings.GetIncludeApp(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -196,7 +197,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 			Expected:  scb,
 			Expected2: si,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceCredentialBindings.GetIncludeServiceInstance(context.Background(), "59ba6d78-6a21-4321-83a9-f7eacd88b08d")
 			},
 		},
@@ -208,7 +209,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				Output:   g.Paged([]string{scb}, []string{scb2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(scb, scb2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceCredentialBindings.ListAll(context.Background(), nil)
 			},
 		},
@@ -230,7 +231,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 			Expected:  g.Array(scb, scb2, scb3, scb4),
 			Expected2: g.Array(app, app2, app3, app4),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceCredentialBindings.ListIncludeAppsAll(context.Background(), nil)
 			},
 		},
@@ -251,7 +252,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 			Expected:  g.Array(scb, scb2, scb3, scb4),
 			Expected2: g.Array(si),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceCredentialBindings.ListIncludeServiceInstancesAll(context.Background(), nil)
 			},
 		},
@@ -265,7 +266,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": {"foo": "bar"}, "annotations": {"baz": "qux"} }}`,
 			},
 			Expected: scb,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.ServiceCredentialBindingUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "foo", "bar").
@@ -275,5 +276,5 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

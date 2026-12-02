@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -16,7 +17,7 @@ func TestBuilds(t *testing.T) {
 	build3 := g.Build("STAGED").JSON
 	build4 := g.Build("STAGED").JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create build",
 			Route: testutil.MockRoute{
@@ -26,7 +27,7 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusCreated,
 				PostForm: `{"metadata":{"labels":{"foo":"bar"},"annotations":null},"package":{"guid":"993386e8-5f68-403c-b372-d4aba7c71dbc"}}`},
 			Expected: build,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewBuildCreate("993386e8-5f68-403c-b372-d4aba7c71dbc")
 				r.Metadata = resource.NewMetadata().WithLabel("", "foo", "bar")
 				return c.Builds.Create(context.Background(), r)
@@ -41,7 +42,7 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: build,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Builds.Get(context.Background(), "be9db090-ad79-41c1-9a01-6200d896f20f")
 			},
 		},
@@ -52,7 +53,7 @@ func TestBuilds(t *testing.T) {
 				Endpoint: "/v3/builds/be9db090-ad79-41c1-9a01-6200d896f20f",
 				Status:   http.StatusAccepted,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Builds.Delete(context.Background(), "be9db090-ad79-41c1-9a01-6200d896f20f")
 			},
 		},
@@ -66,7 +67,7 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: build,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewBuildUpdate()
 				r.Metadata = resource.NewMetadata().
 					WithAnnotation("", "foo", "bar").
@@ -84,7 +85,7 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: build,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewBuildUpdate()
 				r.State = "STAGED"
 				r.Lifecycle = &resource.Lifecycle{
@@ -105,8 +106,8 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(build),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				builds, _, err := c.Builds.List(context.Background(), NewBuildListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				builds, _, err := c.Builds.List(context.Background(), client.NewBuildListOptions())
 				return builds, err
 			},
 		},
@@ -118,7 +119,7 @@ func TestBuilds(t *testing.T) {
 				Output:   g.Paged([]string{build, build2}, []string{build3, build4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(build, build2, build3, build4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Builds.ListAll(context.Background(), nil)
 			},
 		},
@@ -131,11 +132,11 @@ func TestBuilds(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(build),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				builds, _, err := c.Builds.ListForApp(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446", nil)
 				return builds, err
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -20,7 +21,7 @@ func TestServiceInstances(t *testing.T) {
 	siSharedSummary := g.ServiceInstanceUsageSummary().JSON
 	siSpaceRelationships := g.ServiceInstanceSpaceRelationships().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create managed service instance",
 			Route: testutil.MockRoute{
@@ -48,7 +49,7 @@ func TestServiceInstances(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceInstanceCreateManaged("my_service_instance",
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78", "e0e4417c-74ee-11ea-a604-48bf6bec2d78")
 				r.Tags = []string{"foo", "bar", "baz"}
@@ -86,7 +87,7 @@ func TestServiceInstances(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceInstanceCreateManaged("my_service_instance",
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78", "e0e4417c-74ee-11ea-a604-48bf6bec2d78").
 					WithTags([]string{"foo", "bar", "baz"}).
@@ -116,7 +117,7 @@ func TestServiceInstances(t *testing.T) {
 				}`,
 			},
 			Expected: siUserProvided,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceInstanceCreateUserProvided("my_service_instance",
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78")
 				r.Tags = []string{"foo", "bar", "baz"}
@@ -148,7 +149,7 @@ func TestServiceInstances(t *testing.T) {
 				}`,
 			},
 			Expected: siUserProvided,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceInstanceCreateUserProvided("my_service_instance",
 					"7304bc3c-7010-11ea-8840-48bf6bec2d78").
 					WithCredentials(json.RawMessage(`{"foo": "bar", "baz": "qux"}`)).
@@ -165,7 +166,7 @@ func TestServiceInstances(t *testing.T) {
 				RedirectLocation: "https://api.example.org/v3/jobs/af5c57f6-8769-41fa-a499-2c84ed896788",
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.Delete(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 			},
 		},
@@ -177,7 +178,7 @@ func TestServiceInstances(t *testing.T) {
 				Output:   g.Single(si),
 				Status:   http.StatusOK},
 			Expected: si,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.Get(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 			},
 		},
@@ -189,7 +190,7 @@ func TestServiceInstances(t *testing.T) {
 				Output:   g.Single(siSpaceRelationships),
 				Status:   http.StatusOK},
 			Expected: siSpaceRelationships,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.GetSharedSpaceRelationships(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 			},
 		},
@@ -201,7 +202,7 @@ func TestServiceInstances(t *testing.T) {
 				Output:   g.Single(siSharedSummary),
 				Status:   http.StatusOK},
 			Expected: siSharedSummary,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.GetSharedSpaceUsageSummary(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 			},
 		},
@@ -213,7 +214,7 @@ func TestServiceInstances(t *testing.T) {
 				Output:   g.Single(`{ "read": true, "manage": false }`),
 				Status:   http.StatusOK},
 			Expected: `{ "read": true, "manage": false }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.GetUserPermissions(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 			},
 		},
@@ -224,7 +225,7 @@ func TestServiceInstances(t *testing.T) {
 				Endpoint: "/v3/service_instances/62a3c0fe-5751-4f8f-97c4-28de85962ef8/parameters",
 				Output:   g.Single(`{ "key_1": "value_1", "key_2": "value_2" }`),
 				Status:   http.StatusOK},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				credentials, err := c.ServiceInstances.GetManagedParameters(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 				require.NoError(t, err)
 				b, err := credentials.MarshalJSON()
@@ -240,7 +241,7 @@ func TestServiceInstances(t *testing.T) {
 				Endpoint: "/v3/service_instances/62a3c0fe-5751-4f8f-97c4-28de85962ef8/credentials",
 				Output:   g.Single(`{ "username": "my-username", "password": "super-secret", "other": "credential" }`),
 				Status:   http.StatusOK},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				credentials, err := c.ServiceInstances.GetUserProvidedCredentials(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8")
 				require.NoError(t, err)
 				b, err := credentials.MarshalJSON()
@@ -257,7 +258,7 @@ func TestServiceInstances(t *testing.T) {
 				Output:   g.Paged([]string{si}, []string{si2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(si, si2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.ListAll(context.Background(), nil)
 			},
 		},
@@ -280,7 +281,7 @@ func TestServiceInstances(t *testing.T) {
 				  }`,
 			},
 			Expected: siUserProvided,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServiceInstanceUserProvidedUpdate().
 					WithName("my_service_instance").
 					WithCredentials(json.RawMessage(`{"foo": "bar", "baz": "qux"}`)).
@@ -314,7 +315,7 @@ func TestServiceInstances(t *testing.T) {
 				  }`,
 			},
 			Expected: "af5c57f6-8769-41fa-a499-2c84ed896788",
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceInstanceManagedUpdate().
 					WithName("my_service_instance").
 					WithParameters(json.RawMessage(`{"foo": "bar", "baz": "qux"}`)).
@@ -337,7 +338,7 @@ func TestServiceInstances(t *testing.T) {
 			},
 			Expected:  "",
 			Expected2: si,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceInstanceManagedUpdate().
 					WithName("my_service_instance").
 					WithTags([]string{"test", "available"})
@@ -354,7 +355,7 @@ func TestServiceInstances(t *testing.T) {
 				PostForm: `{ "data": [{ "guid":"000d1e0c-218e-470b-b5db-84481b89fa92" }]}`,
 			},
 			Expected: siSpaceRelationships,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceInstances.ShareWithSpace(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8", "000d1e0c-218e-470b-b5db-84481b89fa92")
 			},
 		},
@@ -365,10 +366,10 @@ func TestServiceInstances(t *testing.T) {
 				Endpoint: "/v3/service_instances/62a3c0fe-5751-4f8f-97c4-28de85962ef8/relationships/shared_spaces/000d1e0c-218e-470b-b5db-84481b89fa92",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.ServiceInstances.UnShareWithSpaces(context.Background(), "62a3c0fe-5751-4f8f-97c4-28de85962ef8", []string{"000d1e0c-218e-470b-b5db-84481b89fa92"})
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

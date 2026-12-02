@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -13,7 +14,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	svcPlanVisibility := g.ServicePlanVisibility().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Apply service plan visibility",
 			Route: testutil.MockRoute{
@@ -29,7 +30,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 				  }`,
 			},
 			Expected: svcPlanVisibility,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServicePlanVisibilityUpdate(resource.ServicePlanVisibilityOrganization)
 				r.Organizations = []resource.ServicePlanVisibilityRelation{
 					{
@@ -46,7 +47,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 				Endpoint: "/v3/service_plans/79aae221-b2a6-4aaa-a134-76f605af46c9/visibility/90a4d2ca-054b-4f15-9a44-cc94f845df9c",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.ServicePlansVisibility.Delete(context.Background(), "79aae221-b2a6-4aaa-a134-76f605af46c9", "90a4d2ca-054b-4f15-9a44-cc94f845df9c")
 				return nil, err
 			},
@@ -60,7 +61,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: svcPlanVisibility,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServicePlansVisibility.Get(context.Background(), "79aae221-b2a6-4aaa-a134-76f605af46c9")
 			},
 		},
@@ -79,7 +80,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 				  }`,
 			},
 			Expected: svcPlanVisibility,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewServicePlanVisibilityUpdate(resource.ServicePlanVisibilityOrganization)
 				r.Organizations = []resource.ServicePlanVisibilityRelation{
 					{
@@ -90,5 +91,5 @@ func TestServicePlanVisibilities(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

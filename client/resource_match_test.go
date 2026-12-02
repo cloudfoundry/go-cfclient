@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -13,7 +14,7 @@ func TestResourceMatches(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	resourceMatch := g.ResourceMatch().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create a resource match",
 			Route: testutil.MockRoute{
@@ -39,7 +40,7 @@ func TestResourceMatches(t *testing.T) {
 				  }`,
 			},
 			Expected: resourceMatch,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				toMatch := &resource.ResourceMatches{
 					Resources: []resource.ResourceMatch{
 						{
@@ -64,5 +65,5 @@ func TestResourceMatches(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -16,7 +17,7 @@ func TestOrganizationQuotas(t *testing.T) {
 	orgQuota3 := g.OrganizationQuota().JSON
 	orgQuota4 := g.OrganizationQuota().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Apply organization quota to org",
 			Route: testutil.MockRoute{
@@ -32,7 +33,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				PostForm: `{ "data": [{ "guid": "5ab8881d-b5d7-40da-9228-b0253a7a1570" }, { "guid": "0610e399-1333-4d5f-b211-3a1135e0576e" }] }`,
 			},
 			Expected: `["5ab8881d-b5d7-40da-9228-b0253a7a1570", "0610e399-1333-4d5f-b211-3a1135e0576e"]`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.OrganizationQuotas.Apply(context.Background(), "e3bff602-f3d4-4c63-a85a-d7155aa2f1ff", []string{
 					"5ab8881d-b5d7-40da-9228-b0253a7a1570", "0610e399-1333-4d5f-b211-3a1135e0576e",
 				})
@@ -59,7 +60,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				}`,
 			},
 			Expected: orgQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewOrganizationQuotaCreate("my-org-quota")
 				r.WithOrganizations("e3bff602-f3d4-4c63-a85a-d7155aa2f1ff")
 				return c.OrganizationQuotas.Create(context.Background(), r)
@@ -74,7 +75,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: orgQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.OrganizationQuotas.Get(context.Background(), "e3bff602-f3d4-4c63-a85a-d7155aa2f1ff")
 			},
 		},
@@ -87,7 +88,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.OrganizationQuotas.Delete(context.Background(), "e3bff602-f3d4-4c63-a85a-d7155aa2f1ff")
 			},
 		},
@@ -100,7 +101,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(orgQuota, orgQuota2, orgQuota3, orgQuota4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.OrganizationQuotas.ListAll(context.Background(), nil)
 			},
 		},
@@ -132,7 +133,7 @@ func TestOrganizationQuotas(t *testing.T) {
 				}`,
 			},
 			Expected: orgQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewOrganizationQuotaUpdate().
 					WithName("new_name").
 					WithPerProcessMemoryInMB(10).
@@ -149,5 +150,5 @@ func TestOrganizationQuotas(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

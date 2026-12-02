@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -21,7 +22,7 @@ func TestRoutes(t *testing.T) {
 	routeDestinations := g.RouteDestinations().JSON
 	routeDestinationWithLinks := g.RouteDestinationWithLinks().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create route",
 			Route: testutil.MockRoute{
@@ -44,7 +45,7 @@ func TestRoutes(t *testing.T) {
 				  }`,
 			},
 			Expected: route,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewRouteCreateWithHost("a99f869d-151a-4a80-95b7-653ada640824",
 					"33d27af8-788d-4de5-8f37-fb80d517f2ed",
 					"a-hostname",
@@ -62,7 +63,7 @@ func TestRoutes(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.Delete(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -76,7 +77,7 @@ func TestRoutes(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.DeleteUnmappedRoutesForSpace(context.Background(), "cad48e84-5a48-421e-be07-f7b4f016f581")
 			},
 		},
@@ -89,7 +90,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: route,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.Get(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -102,7 +103,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: routeDestinations,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.GetDestinations(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -115,7 +116,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: routeSpaceRelationships,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.GetSharedSpacesRelationships(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -132,7 +133,7 @@ func TestRoutes(t *testing.T) {
 			},
 			Expected:  route,
 			Expected2: domain,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Routes.GetIncludeDomain(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -149,7 +150,7 @@ func TestRoutes(t *testing.T) {
 			},
 			Expected:  route,
 			Expected2: space,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Routes.GetIncludeSpace(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -168,7 +169,7 @@ func TestRoutes(t *testing.T) {
 			Expected:  route,
 			Expected2: space,
 			Expected3: org,
-			Action3: func(c *Client, t *testing.T) (any, any, any, error) {
+			Action3: func(c *client.Client, t *testing.T) (any, any, any, error) {
 				return c.Routes.GetIncludeSpaceAndOrganization(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82")
 			},
 		},
@@ -181,7 +182,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: "true",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.IsRouteReserved(context.Background(), "f666ffc5-106e-4fda-b56f-568b5cf3ae9f", nil)
 			},
 		},
@@ -213,7 +214,7 @@ func TestRoutes(t *testing.T) {
 				  }`,
 			},
 			Expected: routeDestinations,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				d := []*resource.RouteDestinationInsertOrReplace{
 					resource.NewRouteDestinationInsertOrReplace("1cb006ee-fb05-47e1-b541-c34179ddc446"),
 					resource.NewRouteDestinationInsertOrReplace("01856e12-8ee8-11e9-98a5-bb397dbc818f").
@@ -231,7 +232,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(route, route2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.ListAll(context.Background(), nil)
 			},
 		},
@@ -244,7 +245,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(route, route2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.ListForAppAll(context.Background(), "758c78dc-60bc-4f84-999b-247bdc2c37fe", nil)
 			},
 		},
@@ -265,7 +266,7 @@ func TestRoutes(t *testing.T) {
 			},
 			Expected:  g.Array(route, route2),
 			Expected2: g.Array(domain),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Routes.ListIncludeDomainsAll(context.Background(), nil)
 			},
 		},
@@ -287,7 +288,7 @@ func TestRoutes(t *testing.T) {
 			},
 			Expected:  g.Array(route, route2),
 			Expected2: g.Array(space, space2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Routes.ListIncludeSpacesAll(context.Background(), nil)
 			},
 		},
@@ -311,7 +312,7 @@ func TestRoutes(t *testing.T) {
 			Expected:  g.Array(route, route2),
 			Expected2: g.Array(space, space2),
 			Expected3: g.Array(org),
-			Action3: func(c *Client, t *testing.T) (any, any, any, error) {
+			Action3: func(c *client.Client, t *testing.T) (any, any, any, error) {
 				return c.Routes.ListIncludeSpacesAndOrganizationsAll(context.Background(), nil)
 			},
 		},
@@ -322,7 +323,7 @@ func TestRoutes(t *testing.T) {
 				Endpoint: "/v3/routes/5a85c020-3e3d-42a5-a475-5084c5357e82/destinations/1cb006ee-fb05-47e1-b541-c34179ddc446",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Routes.RemoveDestination(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82",
 					"1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
@@ -357,7 +358,7 @@ func TestRoutes(t *testing.T) {
 				  }`,
 			},
 			Expected: routeDestinations,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				d := []*resource.RouteDestinationInsertOrReplace{
 					resource.NewRouteDestinationInsertOrReplace("1cb006ee-fb05-47e1-b541-c34179ddc446").
 						WithWeight(61),
@@ -380,7 +381,7 @@ func TestRoutes(t *testing.T) {
 				PostForm: `{ "data": [{ "guid":"68d54d31-9b3a-463b-ba94-e8e4c32edbac" }]}`,
 			},
 			Expected: routeSpaceRelationships,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.ShareWithSpace(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82", "68d54d31-9b3a-463b-ba94-e8e4c32edbac")
 			},
 		},
@@ -391,7 +392,7 @@ func TestRoutes(t *testing.T) {
 				Endpoint: "/v3/routes/5a85c020-3e3d-42a5-a475-5084c5357e82/relationships/shared_spaces/68d54d31-9b3a-463b-ba94-e8e4c32edbac",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Routes.UnShareWithSpaces(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82", []string{"68d54d31-9b3a-463b-ba94-e8e4c32edbac"})
 			},
 		},
@@ -403,7 +404,7 @@ func TestRoutes(t *testing.T) {
 				Status:   http.StatusNoContent,
 				PostForm: `{ "data": { "guid": "68d54d31-9b3a-463b-ba94-e8e4c32edbac"} }`,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Routes.TransferOwnership(context.Background(), "5a85c020-3e3d-42a5-a475-5084c5357e82", "68d54d31-9b3a-463b-ba94-e8e4c32edbac")
 			},
 		},
@@ -417,7 +418,7 @@ func TestRoutes(t *testing.T) {
 				PostForm: `{"protocol": "http2"}`,
 			},
 			Expected: routeDestinationWithLinks,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Routes.UpdateDestinationProtocol(context.Background(),
 					"5a85c020-3e3d-42a5-a475-5084c5357e82",
 					"6e2123df-db4f-4d89-941b-5c79a0b0aa4a",
@@ -434,7 +435,7 @@ func TestRoutes(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": {"key": "value"}, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: route,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.RouteUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -444,5 +445,5 @@ func TestRoutes(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

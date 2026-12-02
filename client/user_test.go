@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -14,7 +15,7 @@ func TestUsers(t *testing.T) {
 	user := g.User().JSON
 	user2 := g.User().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Create user",
 			Route: testutil.MockRoute{
@@ -25,7 +26,7 @@ func TestUsers(t *testing.T) {
 				PostForm: `{ "guid": "3ebeaa8b-fd55-4724-a764-9f2231d8f7db" }`,
 			},
 			Expected: user,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewUserCreateWithGUID("3ebeaa8b-fd55-4724-a764-9f2231d8f7db")
 				return c.Users.Create(context.Background(), r)
 			},
@@ -40,7 +41,7 @@ func TestUsers(t *testing.T) {
 				PostForm: `{ "username": "sneal", "origin": "ldap" }`,
 			},
 			Expected: user,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewUserCreateWithUsername("sneal", "ldap")
 				return c.Users.CreateWithUsername(context.Background(), r)
 			},
@@ -54,7 +55,7 @@ func TestUsers(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Users.Delete(context.Background(), "3ebeaa8b-fd55-4724-a764-9f2231d8f7db")
 			},
 		},
@@ -66,7 +67,7 @@ func TestUsers(t *testing.T) {
 				Output:   g.Single(user),
 				Status:   http.StatusOK},
 			Expected: user,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Users.Get(context.Background(), "3ebeaa8b-fd55-4724-a764-9f2231d8f7db")
 			},
 		},
@@ -78,7 +79,7 @@ func TestUsers(t *testing.T) {
 				Output:   g.Paged([]string{user}, []string{user2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(user, user2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Users.ListAll(context.Background(), nil)
 			},
 		},
@@ -92,7 +93,7 @@ func TestUsers(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": { "key": "value" }, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: user,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.UserUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -102,5 +103,5 @@ func TestUsers(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -28,7 +29,7 @@ func TestDroplets(t *testing.T) {
 	}))
 	defer blobstoreServer.Close()
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Set current droplet association for app",
 			Route: testutil.MockRoute{
@@ -39,7 +40,7 @@ func TestDroplets(t *testing.T) {
 				PostForm: `{"data":{"guid":"3fc0916f-2cea-4f3a-ae53-048388baa6bd"}}`,
 			},
 			Expected: dropletAssociation,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.SetCurrentAssociationForApp(context.Background(), "bf75e72f-f1ed-4815-9e28-048595a35b6c", "3fc0916f-2cea-4f3a-ae53-048388baa6bd")
 			},
 		},
@@ -52,7 +53,7 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: dropletAssociation,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.GetCurrentAssociationForApp(context.Background(), "bf75e72f-f1ed-4815-9e28-048595a35b6c")
 			},
 		},
@@ -65,7 +66,7 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.GetCurrentForApp(context.Background(), "bf75e72f-f1ed-4815-9e28-048595a35b6c")
 			},
 		},
@@ -78,7 +79,7 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.Get(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4")
 			},
 		},
@@ -91,8 +92,8 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(droplet),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				ds, _, err := c.Droplets.List(context.Background(), NewDropletListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				ds, _, err := c.Droplets.List(context.Background(), client.NewDropletListOptions())
 				return ds, err
 			},
 		},
@@ -104,7 +105,7 @@ func TestDroplets(t *testing.T) {
 				Output:   g.Paged([]string{droplet, droplet2}, []string{droplet3, droplet4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(droplet, droplet2, droplet3, droplet4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.ListAll(context.Background(), nil)
 			},
 		},
@@ -117,8 +118,8 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(droplet),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				ds, _, err := c.Droplets.ListForPackage(context.Background(), "8222f76a-9e09-4360-b3aa-1ed329945e92", NewDropletPackageListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				ds, _, err := c.Droplets.ListForPackage(context.Background(), "8222f76a-9e09-4360-b3aa-1ed329945e92", client.NewDropletPackageListOptions())
 				return ds, err
 			},
 		},
@@ -131,7 +132,7 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(droplet, droplet2, droplet3),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.ListForPackageAll(context.Background(), "8222f76a-9e09-4360-b3aa-1ed329945e92", nil)
 			},
 		},
@@ -144,8 +145,8 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(droplet),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				ds, _, err := c.Droplets.ListForApp(context.Background(), "bf75e72f-f1ed-4815-9e28-048595a35b6c", NewDropletAppListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				ds, _, err := c.Droplets.ListForApp(context.Background(), "bf75e72f-f1ed-4815-9e28-048595a35b6c", client.NewDropletAppListOptions())
 				return ds, err
 			},
 		},
@@ -158,7 +159,7 @@ func TestDroplets(t *testing.T) {
 				Status:   http.StatusCreated,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewDropletCreate("bf75e72f-f1ed-4815-9e28-048595a35b6c")
 				return c.Droplets.Create(context.Background(), r)
 			},
@@ -172,7 +173,7 @@ func TestDroplets(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.Delete(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4")
 			},
 		},
@@ -186,7 +187,7 @@ func TestDroplets(t *testing.T) {
 				PostForm: `{ "image": "image-identifier"}`,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.Update(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4", &resource.DropletUpdate{
 					Image: "image-identifier",
 				})
@@ -202,7 +203,7 @@ func TestDroplets(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": { "key": "value" }, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.Update(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4", &resource.DropletUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -221,7 +222,7 @@ func TestDroplets(t *testing.T) {
 				PostForm:    `{ "relationships": { "app": { "data": { "guid": "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b" }}}}`,
 			},
 			Expected: droplet,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Droplets.Copy(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4", "8d1f1d2e-08b1-4a10-a8df-471a1418cb8b")
 			},
 		},
@@ -233,7 +234,7 @@ func TestDroplets(t *testing.T) {
 				Status:           http.StatusFound,
 				RedirectLocation: blobstoreServer.URL,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				reader, err := c.Droplets.Download(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4")
 				require.NoError(t, err)
 				buf := new(strings.Builder)
@@ -254,11 +255,11 @@ func TestDroplets(t *testing.T) {
 			},
 			Expected:  "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			Expected2: droplet,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				tgzFile := strings.NewReader("droplet")
 				return c.Droplets.Upload(context.Background(), "59c3d133-2b83-46f3-960e-7765a129aea4", tgzFile)
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }

@@ -1,8 +1,9 @@
-package client
+package client_test
 
 import (
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 
 	"github.com/stretchr/testify/require"
@@ -53,7 +54,7 @@ func TestPager(t *testing.T) {
 			Href: "https://api.example.org/v3/apps?page=2&per_page=50",
 		},
 	}
-	listOpts := NewAppListOptions()
+	listOpts := client.NewAppListOptions()
 
 	// Defaults
 	require.Equal(t, 1, listOpts.Page)
@@ -61,7 +62,7 @@ func TestPager(t *testing.T) {
 	require.Equal(t, "", listOpts.OrderBy)
 
 	// First page
-	pager := NewPager(paginationPage1)
+	pager := client.NewPager(paginationPage1)
 	require.Equal(t, 120, pager.TotalResults)
 	require.Equal(t, 3, pager.TotalPages)
 
@@ -72,7 +73,7 @@ func TestPager(t *testing.T) {
 	require.Equal(t, 50, listOpts.PerPage)
 
 	// Second page
-	pager = NewPager(paginationPage2)
+	pager = client.NewPager(paginationPage2)
 	require.True(t, pager.HasNextPage())
 	require.True(t, pager.HasPreviousPage())
 	pager.NextPage(listOpts)
@@ -80,7 +81,7 @@ func TestPager(t *testing.T) {
 	require.Equal(t, 50, listOpts.PerPage)
 
 	// Third page
-	pager = NewPager(paginationPage3)
+	pager = client.NewPager(paginationPage3)
 	require.False(t, pager.HasNextPage())
 	require.True(t, pager.HasPreviousPage())
 	pager.NextPage(listOpts)
@@ -92,7 +93,7 @@ func TestPager(t *testing.T) {
 	require.Equal(t, 50, listOpts.PerPage)
 
 	// Second page
-	pager = NewPager(paginationPage2)
+	pager = client.NewPager(paginationPage2)
 	require.True(t, pager.HasNextPage())
 	require.True(t, pager.HasPreviousPage())
 	pager.PreviousPage(listOpts)
@@ -100,7 +101,7 @@ func TestPager(t *testing.T) {
 	require.Equal(t, 50, listOpts.PerPage)
 
 	// First page
-	pager = NewPager(paginationPage1)
+	pager = client.NewPager(paginationPage1)
 	require.True(t, pager.HasNextPage())
 	require.False(t, pager.HasPreviousPage())
 	pager.PreviousPage(listOpts)

@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -20,7 +21,7 @@ func TestServicePlans(t *testing.T) {
 	org := g.Organization().JSON
 	svcOffering := g.ServiceOffering().JSON
 
-	tests := []RouteTest{
+	tests := []client.RouteTest{
 		{
 			Description: "Delete service plan",
 			Route: testutil.MockRoute{
@@ -28,7 +29,7 @@ func TestServicePlans(t *testing.T) {
 				Endpoint: "/v3/service_plans/79aae221-b2a6-4aaa-a134-76f605af46c9",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				err := c.ServicePlans.Delete(context.Background(), "79aae221-b2a6-4aaa-a134-76f605af46c9")
 				return nil, err
 			},
@@ -41,7 +42,7 @@ func TestServicePlans(t *testing.T) {
 				Output:   g.Single(svcPlan),
 				Status:   http.StatusOK},
 			Expected: svcPlan,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServicePlans.Get(context.Background(), "79aae221-b2a6-4aaa-a134-76f605af46c9")
 			},
 		},
@@ -53,7 +54,7 @@ func TestServicePlans(t *testing.T) {
 				Output:   g.Paged([]string{svcPlan}, []string{svcPlan2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(svcPlan, svcPlan2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServicePlans.ListAll(context.Background(), nil)
 			},
 		},
@@ -73,7 +74,7 @@ func TestServicePlans(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(svcPlan, svcPlan2, svcPlan3, svcPlan4),
 			Expected2: g.Array(svcOffering),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServicePlans.ListIncludeServiceOfferingAll(context.Background(), nil)
 			},
 		},
@@ -96,7 +97,7 @@ func TestServicePlans(t *testing.T) {
 			Expected:  g.Array(svcPlan, svcPlan2, svcPlan3, svcPlan4),
 			Expected2: g.Array(space, space2),
 			Expected3: g.Array(org),
-			Action3: func(c *Client, t *testing.T) (any, any, any, error) {
+			Action3: func(c *client.Client, t *testing.T) (any, any, any, error) {
 				return c.ServicePlans.ListIncludeSpacesAndOrganizationsAll(context.Background(), nil)
 			},
 		},
@@ -115,7 +116,7 @@ func TestServicePlans(t *testing.T) {
 				  }`,
 			},
 			Expected: svcPlan,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.ServicePlanUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -125,5 +126,5 @@ func TestServicePlans(t *testing.T) {
 			},
 		},
 	}
-	ExecuteTests(tests, t)
+	client.ExecuteTests(tests, t)
 }
