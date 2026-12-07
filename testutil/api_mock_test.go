@@ -12,6 +12,47 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestApiMockServerStartStop(t *testing.T) {
+	mock := testutil.NewApiMockServer()
+	apiURL := mock.Start()
+	t.Cleanup(mock.Stop)
+	require.Equal(t, apiURL, mock.Start())
+	resp, err := http.Get(apiURL + "/")
+	require.NoError(t, err)
+	var discovery struct {
+		Links map[string]struct {
+			Href string `json:"href"`
+		} `json:"links"`
+	}
+	err = json.NewDecoder(resp.Body).Decode(&discovery)
+	_ = resp.Body.Close()
+	require.NoError(t, err)
+	uaaURL := discovery.Links["uaa"].Href
+	require.NotEmpty(t, uaaURL)
+	resp, err = http.PostForm(uaaURL+"/oauth/token", url.Values{})
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	mock.Stop()
+	mock.Stop()
+	_, err = http.Get(apiURL + "/")
+	require.Error(t, err)
+	_, err = http.PostForm(uaaURL+"/oauth/token", url.Values{})
+	require.Error(t, err)
+
+	apiURL = mock.Start()
+	resp, err = http.Get(apiURL + "/")
+	require.NoError(t, err)
+	err = json.NewDecoder(resp.Body).Decode(&discovery)
+	_ = resp.Body.Close()
+	require.NoError(t, err)
+	resp, err = http.PostForm(discovery.Links["uaa"].Href+"/oauth/token", url.Values{})
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
 func TestApiMockServerDiscovery(t *testing.T) {
 	mock := testutil.NewApiMockServer()
 	require.NotNil(t, mock.ApiServer)

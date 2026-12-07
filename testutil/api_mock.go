@@ -29,8 +29,20 @@ type ApiMockServer struct {
 	UaaServer *MockServer
 }
 
+// Start starts UAA before the API server and returns the API server URL.
+func (s *ApiMockServer) Start() string {
+	s.UaaServer.Start()
+	return s.ApiServer.Start()
+}
+
+// Stop stops the API server before UAA so active API requests can finish.
+func (s *ApiMockServer) Stop() {
+	s.ApiServer.Stop()
+	s.UaaServer.Stop()
+}
+
 // NewApiMockServer initializes API discovery and a UAA token endpoint without
-// starting either server. Start both servers before requesting API discovery.
+// starting either server. Call Start before requesting API discovery.
 // Additional or replacement endpoints can be registered using Mock.
 func NewApiMockServer() *ApiMockServer {
 	mock := &ApiMockServer{ApiServer: &MockServer{}, UaaServer: &MockServer{}}
