@@ -25,13 +25,14 @@ func TestApiMockServerStartStop(t *testing.T) {
 		} `json:"links"`
 	}
 	err = json.NewDecoder(resp.Body).Decode(&discovery)
-	_ = resp.Body.Close()
+	closeErr := resp.Body.Close()
 	require.NoError(t, err)
+	require.NoError(t, closeErr)
 	uaaURL := discovery.Links["uaa"].Href
 	require.NotEmpty(t, uaaURL)
 	resp, err = http.PostForm(uaaURL+"/oauth/token", url.Values{})
 	require.NoError(t, err)
-	_ = resp.Body.Close()
+	require.NoError(t, resp.Body.Close())
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 
 	mock.Stop()
@@ -45,11 +46,12 @@ func TestApiMockServerStartStop(t *testing.T) {
 	resp, err = http.Get(apiURL + "/")
 	require.NoError(t, err)
 	err = json.NewDecoder(resp.Body).Decode(&discovery)
-	_ = resp.Body.Close()
+	closeErr = resp.Body.Close()
 	require.NoError(t, err)
+	require.NoError(t, closeErr)
 	resp, err = http.PostForm(discovery.Links["uaa"].Href+"/oauth/token", url.Values{})
 	require.NoError(t, err)
-	_ = resp.Body.Close()
+	require.NoError(t, resp.Body.Close())
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
@@ -65,7 +67,11 @@ func TestApiMockServerDiscovery(t *testing.T) {
 	t.Cleanup(mock.ApiServer.Stop)
 	resp, err := http.Get(apiURL + "/")
 	require.NoError(t, err)
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			t.Errorf("close response body: %v", err)
+		}
+	}()
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	require.Equal(t, "application/json", resp.Header.Get("Content-Type"))
 	var discovery struct {
@@ -101,8 +107,9 @@ func TestApiMockServerTokens(t *testing.T) {
 			ExpiresIn    int    `json:"expires_in"`
 		}
 		err = json.NewDecoder(resp.Body).Decode(&token)
-		_ = resp.Body.Close()
+		closeErr := resp.Body.Close()
 		require.NoError(t, err)
+		require.NoError(t, closeErr)
 		require.Equal(t, "bearer", token.TokenType)
 		require.Equal(t, "foobar"+strconv.Itoa(i), token.AccessToken)
 		require.Equal(t, "barfoo", token.RefreshToken)
@@ -124,7 +131,11 @@ func TestApiMockServerInstancesAreIndependent(t *testing.T) {
 			t.Cleanup(mock.UaaServer.Stop)
 			resp, err := http.PostForm(uaaURL+"/oauth/token", url.Values{})
 			require.NoError(t, err)
-			defer resp.Body.Close()
+			defer func() {
+				if err := resp.Body.Close(); err != nil {
+					t.Errorf("close response body: %v", err)
+				}
+			}()
 			var token map[string]any
 			require.NoError(t, json.NewDecoder(resp.Body).Decode(&token))
 			require.Equal(t, "foobar1", token["access_token"])
@@ -147,7 +158,11 @@ func TestApiMockServerConcurrentTokens(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			defer resp.Body.Close()
+			defer func() {
+				if err := resp.Body.Close(); err != nil {
+					t.Errorf("close response body: %v", err)
+				}
+			}()
 			var token struct {
 				AccessToken string `json:"access_token"`
 			}
