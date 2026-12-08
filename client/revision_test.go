@@ -18,7 +18,7 @@ func TestRevisions(t *testing.T) {
 	revision4 := g.Revision().JSON
 	appEnvVar := g.AppEnvVar().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get revision",
 			Route: testutil.MockRoute{
@@ -88,5 +88,5 @@ func TestRevisions(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

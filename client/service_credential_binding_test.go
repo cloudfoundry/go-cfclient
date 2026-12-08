@@ -23,7 +23,7 @@ func TestServiceCredentialBindings(t *testing.T) {
 	app4 := g.Application().JSON
 	si := g.ServiceInstance().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create app service credential binding for user provided service",
 			Route: testutil.MockRoute{
@@ -276,5 +276,5 @@ func TestServiceCredentialBindings(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

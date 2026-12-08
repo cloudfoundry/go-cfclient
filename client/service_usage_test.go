@@ -15,7 +15,7 @@ func TestServiceUsages(t *testing.T) {
 	serviceUsage2 := g.ServiceUsage().JSON
 	serviceUsage3 := g.ServiceUsage().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get service usage event",
 			Route: testutil.MockRoute{
@@ -52,5 +52,5 @@ func TestServiceUsages(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

@@ -15,7 +15,7 @@ func TestManifests(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	manifest := g.Manifest().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Generate app manifest",
 			Route: testutil.MockRoute{
@@ -31,5 +31,5 @@ func TestManifests(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

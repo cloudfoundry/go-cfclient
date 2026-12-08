@@ -13,7 +13,7 @@ func TestAppFeatures(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	appFeature := g.AppFeature().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get SSH app feature",
 			Route: testutil.MockRoute{
@@ -54,5 +54,5 @@ func TestAppFeatures(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

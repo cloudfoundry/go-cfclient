@@ -18,7 +18,7 @@ func TestBuildpacks(t *testing.T) {
 	buildpack3 := g.Buildpack().JSON
 	buildpack4 := g.Buildpack().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create buildpack",
 			Route: testutil.MockRoute{
@@ -116,5 +116,5 @@ func TestBuildpacks(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

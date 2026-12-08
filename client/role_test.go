@@ -25,7 +25,7 @@ func TestRoles(t *testing.T) {
 	user2 := g.User().JSON
 	user3 := g.User().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create organization role",
 			Route: testutil.MockRoute{
@@ -292,5 +292,5 @@ func TestRoles(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

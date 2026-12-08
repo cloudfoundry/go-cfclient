@@ -10,7 +10,7 @@ import (
 )
 
 func TestAdmin(t *testing.T) {
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Clear buildpack cache",
 			Route: testutil.MockRoute{
@@ -25,5 +25,5 @@ func TestAdmin(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

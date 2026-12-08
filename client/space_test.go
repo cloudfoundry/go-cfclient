@@ -22,7 +22,7 @@ func TestSpaces(t *testing.T) {
 	org2 := g.Organization().JSON
 	usageSummary := g.SpaceUsageSummary().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Assign space iso segment",
 			Route: testutil.MockRoute{
@@ -203,5 +203,5 @@ func TestSpaces(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

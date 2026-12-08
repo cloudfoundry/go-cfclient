@@ -15,7 +15,7 @@ func TestServiceBrokers(t *testing.T) {
 	sb := g.ServiceBroker().JSON
 	sb2 := g.ServiceBroker().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create service broker",
 			Route: testutil.MockRoute{
@@ -120,5 +120,5 @@ func TestServiceBrokers(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

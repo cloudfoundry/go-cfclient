@@ -14,7 +14,7 @@ func TestResourceMatches(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	resourceMatch := g.ResourceMatch().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create a resource match",
 			Route: testutil.MockRoute{
@@ -65,5 +65,5 @@ func TestResourceMatches(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

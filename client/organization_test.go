@@ -23,7 +23,7 @@ func TestOrganizations(t *testing.T) {
 	user := g.User().JSON
 	user2 := g.User().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Assign default organization iso segment",
 			Route: testutil.MockRoute{
@@ -191,5 +191,5 @@ func TestOrganizations(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

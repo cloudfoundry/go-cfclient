@@ -15,7 +15,7 @@ func TestAppUsages(t *testing.T) {
 	appUsage2 := g.AppUsage().JSON
 	appUsage3 := g.AppUsage().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get app usage event",
 			Route: testutil.MockRoute{
@@ -52,5 +52,5 @@ func TestAppUsages(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

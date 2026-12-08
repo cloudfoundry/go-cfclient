@@ -17,7 +17,7 @@ func TestTasks(t *testing.T) {
 	task3 := g.Task().JSON
 	task4 := g.Task().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Cancel a task",
 			Route: testutil.MockRoute{
@@ -102,5 +102,5 @@ func TestTasks(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

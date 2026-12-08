@@ -19,7 +19,7 @@ func TestServiceRouteBindings(t *testing.T) {
 	route := g.Route().JSON
 	si := g.ServiceInstance().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create route binding to managed service instance",
 			Route: testutil.MockRoute{
@@ -244,5 +244,5 @@ func TestServiceRouteBindings(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

@@ -15,7 +15,7 @@ func TestServiceOfferings(t *testing.T) {
 	so := g.ServiceOffering().JSON
 	so2 := g.ServiceOffering().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Delete service offering",
 			Route: testutil.MockRoute{
@@ -77,5 +77,5 @@ func TestServiceOfferings(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

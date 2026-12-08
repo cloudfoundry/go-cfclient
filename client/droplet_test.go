@@ -29,7 +29,7 @@ func TestDroplets(t *testing.T) {
 	}))
 	defer blobstoreServer.Close()
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Set current droplet association for app",
 			Route: testutil.MockRoute{
@@ -261,5 +261,5 @@ func TestDroplets(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

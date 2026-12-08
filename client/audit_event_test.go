@@ -15,7 +15,7 @@ func TestAuditEvents(t *testing.T) {
 	auditEvent2 := g.AuditEvent().JSON
 	auditEvent3 := g.AuditEvent().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get audit event",
 			Route: testutil.MockRoute{
@@ -41,5 +41,5 @@ func TestAuditEvents(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

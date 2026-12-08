@@ -19,7 +19,7 @@ func TestDeployments(t *testing.T) {
 	deployment3 := g.Deployment().JSON
 	deployment4 := g.Deployment().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create deployment with droplet",
 			Route: testutil.MockRoute{
@@ -203,5 +203,5 @@ func TestDeployments(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

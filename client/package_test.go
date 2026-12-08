@@ -64,7 +64,7 @@ func TestPackages(t *testing.T) {
 	}))
 	defer blobstoreServer.Close()
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create package",
 			Route: testutil.MockRoute{
@@ -220,5 +220,5 @@ func TestPackages(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

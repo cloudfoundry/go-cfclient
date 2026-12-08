@@ -18,7 +18,7 @@ func TestProcesses(t *testing.T) {
 	process4 := g.Process().JSON
 	processStats := g.ProcessStats().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get process",
 			Route: testutil.MockRoute{
@@ -164,5 +164,5 @@ func TestProcesses(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

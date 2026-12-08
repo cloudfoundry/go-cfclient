@@ -18,7 +18,7 @@ func TestDomains(t *testing.T) {
 	domain4 := g.Domain().JSON
 	sharedDomains := g.DomainShared().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create domain",
 			Route: testutil.MockRoute{
@@ -145,5 +145,5 @@ func TestDomains(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

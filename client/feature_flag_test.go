@@ -17,7 +17,7 @@ func TestFeatureFlags(t *testing.T) {
 	ff3 := g.FeatureFlag().JSON
 	ff4 := g.FeatureFlag().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get feature flag",
 			Route: testutil.MockRoute{
@@ -60,5 +60,5 @@ func TestFeatureFlags(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

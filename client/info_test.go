@@ -14,7 +14,7 @@ func TestInfo(t *testing.T) {
 	info := g.Info().JSON
 	usageSummary := g.InfoUsageSummary().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get platform info",
 			Route: testutil.MockRoute{
@@ -40,5 +40,5 @@ func TestInfo(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

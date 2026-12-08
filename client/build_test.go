@@ -17,7 +17,7 @@ func TestBuilds(t *testing.T) {
 	build3 := g.Build("STAGED").JSON
 	build4 := g.Build("STAGED").JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create build",
 			Route: testutil.MockRoute{
@@ -138,5 +138,5 @@ func TestBuilds(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

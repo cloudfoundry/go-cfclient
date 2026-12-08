@@ -21,7 +21,7 @@ func TestServiceInstances(t *testing.T) {
 	siSharedSummary := g.ServiceInstanceUsageSummary().JSON
 	siSpaceRelationships := g.ServiceInstanceSpaceRelationships().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create managed service instance",
 			Route: testutil.MockRoute{
@@ -371,5 +371,5 @@ func TestServiceInstances(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

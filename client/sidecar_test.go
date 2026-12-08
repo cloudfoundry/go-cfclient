@@ -17,7 +17,7 @@ func TestSidecars(t *testing.T) {
 	sidecar3 := g.Sidecar().JSON
 	sidecar4 := g.Sidecar().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create a sidecar",
 			Route: testutil.MockRoute{
@@ -87,5 +87,5 @@ func TestSidecars(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

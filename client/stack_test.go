@@ -19,7 +19,7 @@ func TestStacks(t *testing.T) {
 	app := g.Application().JSON
 	app2 := g.Application().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create stack",
 			Route: testutil.MockRoute{
@@ -173,5 +173,5 @@ func TestStacks(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

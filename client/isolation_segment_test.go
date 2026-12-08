@@ -18,7 +18,7 @@ func TestIsolationSegments(t *testing.T) {
 	iso4 := g.IsolationSegment().JSON
 	isoRelations := g.IsolationSegmentRelationships().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create isolation segment",
 			Route: testutil.MockRoute{
@@ -174,5 +174,5 @@ func TestIsolationSegments(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

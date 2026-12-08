@@ -15,7 +15,7 @@ func TestUsers(t *testing.T) {
 	user := g.User().JSON
 	user2 := g.User().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create user",
 			Route: testutil.MockRoute{
@@ -103,5 +103,5 @@ func TestUsers(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

@@ -10,7 +10,7 @@ import (
 )
 
 func TestSpaceFeatures(t *testing.T) {
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Enable SSH for a space",
 			Route: testutil.MockRoute{
@@ -47,5 +47,5 @@ func TestSpaceFeatures(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

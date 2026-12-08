@@ -26,7 +26,7 @@ func TestApps(t *testing.T) {
 	appEnvVar := g.AppEnvVar().JSON
 	appSSH := g.AppSSH().JSON
 	appPermission := g.AppPermission().JSON
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create app",
 			Route: testutil.MockRoute{
@@ -358,5 +358,5 @@ func TestApps(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

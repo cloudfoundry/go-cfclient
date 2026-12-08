@@ -14,7 +14,7 @@ func TestEnvVarGroups(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	envVarGroup := g.EnvVarGroup().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get running env var group",
 			Route: testutil.MockRoute{
@@ -47,5 +47,5 @@ func TestEnvVarGroups(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

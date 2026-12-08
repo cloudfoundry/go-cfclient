@@ -14,7 +14,7 @@ func TestServicePlanVisibilities(t *testing.T) {
 	g := testutil.NewObjectJSONGenerator()
 	svcPlanVisibility := g.ServicePlanVisibility().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Apply service plan visibility",
 			Route: testutil.MockRoute{
@@ -91,5 +91,5 @@ func TestServicePlanVisibilities(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

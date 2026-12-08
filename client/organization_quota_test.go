@@ -17,7 +17,7 @@ func TestOrganizationQuotas(t *testing.T) {
 	orgQuota3 := g.OrganizationQuota().JSON
 	orgQuota4 := g.OrganizationQuota().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Apply organization quota to org",
 			Route: testutil.MockRoute{
@@ -150,5 +150,5 @@ func TestOrganizationQuotas(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

@@ -19,7 +19,7 @@ func TestRoutePolicies(t *testing.T) {
 	app1 := g.Application().JSON
 	app2 := g.Application().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create route policy",
 			Route: testutil.MockRoute{
@@ -387,5 +387,5 @@ func TestRoutePolicies(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

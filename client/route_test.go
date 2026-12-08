@@ -22,7 +22,7 @@ func TestRoutes(t *testing.T) {
 	routeDestinations := g.RouteDestinations().JSON
 	routeDestinationWithLinks := g.RouteDestinationWithLinks().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Create route",
 			Route: testutil.MockRoute{
@@ -445,5 +445,5 @@ func TestRoutes(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

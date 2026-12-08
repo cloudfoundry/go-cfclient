@@ -22,7 +22,7 @@ func TestJobs(t *testing.T) {
 		CheckInterval: time.Nanosecond,
 	}
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Get job",
 			Route: testutil.MockRoute{
@@ -68,5 +68,5 @@ func TestJobs(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

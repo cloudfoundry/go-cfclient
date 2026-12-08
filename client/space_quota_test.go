@@ -17,7 +17,7 @@ func TestSpaceQuotas(t *testing.T) {
 	spaceQuota3 := g.SpaceQuota().JSON
 	spaceQuota4 := g.SpaceQuota().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Apply space quota to space",
 			Route: testutil.MockRoute{
@@ -158,5 +158,5 @@ func TestSpaceQuotas(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }

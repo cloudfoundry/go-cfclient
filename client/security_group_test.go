@@ -15,7 +15,7 @@ func TestSecurityGroups(t *testing.T) {
 	sg := g.SecurityGroup().JSON
 	sg2 := g.SecurityGroup().JSON
 
-	tests := []client.RouteTest{
+	tests := []RouteTest{
 		{
 			Description: "Bind running security group",
 			Route: testutil.MockRoute{
@@ -302,5 +302,5 @@ func TestSecurityGroups(t *testing.T) {
 			},
 		},
 	}
-	client.ExecuteTests(tests, t)
+	ExecuteTests(tests, t)
 }
