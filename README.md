@@ -55,6 +55,13 @@ cfg, _ := config.NewFromCFHome()
 cf, _ := client.New(cfg)
 ```
 
+`NewFromCFHome` reads the access and refresh tokens stored by the CF CLI. If
+UAA is configured to rotate refresh tokens, a refresh can invalidate the token
+stored in the CF CLI configuration while go-cfclient keeps the replacement only
+in memory. A later CF CLI or go-cfclient process using the same `CF_HOME` may
+then fail authentication with the stale refresh token. Use coordinated token
+storage or avoid sharing a rotating-refresh-token `CF_HOME` between clients.
+
 Username and password:
 
 ```go
