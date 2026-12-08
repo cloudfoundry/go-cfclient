@@ -32,7 +32,11 @@ func startConfigMock(t *testing.T) (*testutil.ApiMockServer, string, string) {
 	// than starting the component servers directly or accessing private fields.
 	resp, err := http.Get(apiURL + "/")
 	require.NoError(t, err)
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			t.Errorf("close response body: %v", err)
+		}
+	}()
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	var root struct {
 		Links map[string]struct {
