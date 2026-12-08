@@ -72,9 +72,28 @@ cf, _ := client.New(cfg)
 Client and client assertion:
 
 ```go
-cfg, _ := config.New("https://api.example.org", config.ClientCredentials("cf",""),config.ClientAssertion("client-assertion-token"))
+// clientAssertion is a signed JWT trusted by UAA for this client.
+cfg, err := config.New("https://api.example.org",
+    config.ClientCredentials("my-client", ""),
+    config.ClientAssertion(clientAssertion))
 cf, _ := client.New(cfg)
 ```
+
+This uses the `client_credentials` grant with `private_key_jwt` client
+authentication, supported by UAA since 76.23.0. The client ID, assertion, and
+`client_assertion_type` are sent as form parameters without Basic authentication.
+The assertion replaces the client secret; configuring both is rejected.
+
+Client-credentials tokens are acquired on demand and cached until expiry. A new
+token is then requested with the same client assertion, not a refresh-token
+grant. The application must supply a fresh assertion in a new configuration
+once that assertion expires; automatic assertion generation is not provided.
+`ClientAssertion` rejects empty input, JWT format is checked during token
+acquisition, and UAA validates the signature, claims, and client JWT trust.
+
+`ClientAssertion` cannot currently be combined with `JWTBearerAssertion` because
+the latter's refresh-token handoff does not support assertion-based client
+authentication. This is a library limitation, not a UAA protocol restriction.
 
 Static OAuth token, which requires both an access and refresh token:
 

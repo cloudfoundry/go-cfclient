@@ -153,8 +153,27 @@ func (c *Config) CreateOAuth2TokenSource(ctx context.Context) (oauth2.TokenSourc
 	var tokenSource oauth2.TokenSource
 	switch c.grantType {
 	case GrantTypeClientCredentials:
-		authConfig := twoLeggedAuthConfigFn()
-		tokenSource = authConfig.TokenSource(oauthCtx)
+		if c.clientAssertion != "" {
+			if c.clientSecret != "" {
+				return nil, errors.New("client secret and client assertion cannot be used together")
+			}
+			// Client assertions authenticate the client, not the resource owner.
+			// Request the client_credentials grant without Basic authentication.
+			source := &jwt.JWTAssertionTokenSource{
+				ClientAssertion: c.clientAssertion,
+				ClientID:        c.clientID,
+				GrantType:       GrantTypeClientCredentials,
+				TokenURL:        c.uaaEndpointURL + "/oauth/token",
+				HTTPClient:      c.httpClient,
+				Scopes:          c.scopes,
+			}
+			// Cache tokens until expiry, then reacquire using the client assertion
+			// rather than handing off to a secret-based refresh-token source.
+			tokenSource = oauth2.ReuseTokenSource(nil, source)
+		} else {
+			authConfig := twoLeggedAuthConfigFn()
+			tokenSource = authConfig.TokenSource(oauthCtx)
+		}
 	case GrantTypePassword:
 		authConfig := threeLeggedAuthConfigFn()
 
