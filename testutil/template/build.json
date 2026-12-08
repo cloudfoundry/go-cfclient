@@ -22,7 +22,7 @@
   "package": {
     "guid": "8e4da443-f255-499c-8b47-b3729b5b7432"
   },
-  "droplet": null,
+  "droplet": {{if index .Params "droplet_guid"}}{"guid": "{{index .Params "droplet_guid"}}"}{{else}}null{{end}},
   "relationships": {
     "app": {
       "data": {

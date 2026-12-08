@@ -55,19 +55,22 @@ func (r *AppRestageOperation) Restage(ctx context.Context, appGUID string) (*res
 		return nil, fmt.Errorf("build staging failed for app %s: %w", appGUID, err)
 	}
 
+	// Fetch the final build to get the exact droplet GUID it produced.
+	// Validate before stopping the app so a missing GUID never leaves the app stranded.
+	stagedBuild, err := r.client.Builds.Get(ctx, build.GUID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch staged build for app %s: %w", appGUID, err)
+	}
+	if stagedBuild.Droplet == nil || stagedBuild.Droplet.GUID == "" {
+		return nil, fmt.Errorf("staged build for app %s has no droplet GUID", appGUID)
+	}
+
 	_, err = r.client.Applications.Stop(ctx, appGUID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to stop app %s: %w", appGUID, err)
 	}
 
-	dropletOpts := client.NewDropletPackageListOptions()
-	dropletOpts.States.EqualTo(resource.DropletStateStaged.String())
-	droplet, err := r.client.Droplets.SingleForPackage(ctx, pkg.GUID, dropletOpts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to find staged droplet for app %s: %w", appGUID, err)
-	}
-
-	_, err = r.client.Droplets.SetCurrentAssociationForApp(ctx, appGUID, droplet.GUID)
+	_, err = r.client.Droplets.SetCurrentAssociationForApp(ctx, appGUID, stagedBuild.Droplet.GUID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to set current droplet for app %s: %w", appGUID, err)
 	}
