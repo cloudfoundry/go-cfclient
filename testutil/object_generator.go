@@ -149,6 +149,21 @@ func (o ObjectJSONGenerator) Build(state string) *JSONResource {
 	return o.renderTemplate(r, "build.json")
 }
 
+func (o ObjectJSONGenerator) BuildWithDroplet(state, dropletGUID string) *JSONResource {
+	return o.BuildWithGUID(RandomGUID(), state, dropletGUID)
+}
+
+func (o ObjectJSONGenerator) BuildWithGUID(guid, state, dropletGUID string) *JSONResource {
+	r := &JSONResource{
+		GUID: guid,
+		Params: map[string]string{
+			"state":        state,
+			"droplet_guid": dropletGUID,
+		},
+	}
+	return o.renderTemplate(r, "build.json")
+}
+
 func (o ObjectJSONGenerator) Buildpack() *JSONResource {
 	r := &JSONResource{
 		GUID: RandomGUID(),
