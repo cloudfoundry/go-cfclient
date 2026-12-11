@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -26,7 +27,7 @@ func TestRevisions(t *testing.T) {
 				Output:   g.Single(revision),
 				Status:   http.StatusOK},
 			Expected: revision,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Revisions.Get(context.Background(), "5a49a370-92cd-4091-bb62-e0914460f7b2")
 			},
 		},
@@ -39,7 +40,7 @@ func TestRevisions(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: `{ "RAILS_ENV": "production", "SOME_BOOLEAN":"true", "SOME_FLOAT64":"10.4", "SOME_INT":"5" }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Revisions.GetEnvironmentVariables(context.Background(), "5a49a370-92cd-4091-bb62-e0914460f7b2")
 			},
 		},
@@ -51,7 +52,7 @@ func TestRevisions(t *testing.T) {
 				Output:   g.Paged([]string{revision, revision2}, []string{revision3, revision4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(revision, revision2, revision3, revision4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Revisions.ListForAppAll(context.Background(), "487d2a80-3769-4ad8-8ef5-a02c363d017b", nil)
 			},
 		},
@@ -63,7 +64,7 @@ func TestRevisions(t *testing.T) {
 				Output:   g.Paged([]string{revision, revision2}, []string{revision3, revision4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(revision, revision2, revision3, revision4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Revisions.ListForAppDeployedAll(context.Background(), "487d2a80-3769-4ad8-8ef5-a02c363d017b", nil)
 			},
 		},
@@ -77,7 +78,7 @@ func TestRevisions(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": { "key": "value" }, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: revision,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.RevisionUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").

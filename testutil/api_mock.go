@@ -1,12 +1,14 @@
 package testutil
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -20,6 +22,55 @@ var (
 	server        *httptest.Server
 	fakeUAAServer *httptest.Server
 )
+
+// ApiMockServer pairs independent API and UAA mock servers.
+type ApiMockServer struct {
+	ApiServer *MockServer
+	UaaServer *MockServer
+}
+
+// Start starts UAA before the API server and returns the API server URL.
+func (s *ApiMockServer) Start() string {
+	s.UaaServer.Start()
+	return s.ApiServer.Start()
+}
+
+// Stop stops the API server before UAA so active API requests can finish.
+func (s *ApiMockServer) Stop() {
+	s.ApiServer.Stop()
+	s.UaaServer.Stop()
+}
+
+// NewApiMockServer initializes API discovery and a UAA token endpoint without
+// starting either server. Call Start before requesting API discovery.
+// Additional or replacement endpoints can be registered using Mock.
+func NewApiMockServer() *ApiMockServer {
+	mock := &ApiMockServer{ApiServer: &MockServer{}, UaaServer: &MockServer{}}
+	var tokenCount atomic.Uint64
+	mock.UaaServer.Mock(http.MethodPost, "/oauth/token", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"token_type":    "bearer",
+			"access_token":  "foobar" + strconv.FormatUint(tokenCount.Add(1), 10),
+			"refresh_token": "barfoo",
+			"expires_in":    3,
+		})
+	}))
+	mock.ApiServer.Mock(http.MethodGet, "/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Derive the API URL from the incoming request to avoid acquiring its
+		// lifecycle mutex inside a handler while Stop waits for that handler.
+		apiURL := "http://" + r.Host
+		mock.UaaServer.lifecycleMu.Lock()
+		uaaURL := ""
+		if mock.UaaServer.server != nil {
+			uaaURL = mock.UaaServer.server.URL
+		}
+		mock.UaaServer.lifecycleMu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(apiDiscovery(apiURL, uaaURL))
+	}))
+	return mock
+}
 
 type MockRoute struct {
 	Method           string
@@ -185,62 +236,66 @@ func SetupMultiple(mockEndpoints []MockRoute, t *testing.T) string {
 		}
 	}
 	r.Get("/", func(r render.Render) {
-		r.JSON(200, map[string]any{
-			"links": map[string]any{
-				"cloud_controller_v2": map[string]any{
-					"href": server.URL + "/v2",
-					"meta": map[string]any{
-						"version": "2.155.0",
-					},
-				},
-				"cloud_controller_v3": map[string]any{
-					"href": server.URL + "/v3",
-					"meta": map[string]any{
-						"version": "3.90.0",
-					},
-				},
-				"network_policy_v0": map[string]any{
-					"href": "https://api.example.org/networking/v0/external",
-				},
-				"network_policy_v1": map[string]any{
-					"href": "https://api.example.org/networking/v1/external",
-				},
-				"uaa": map[string]any{
-					"href": fakeUAAServer.URL,
-				},
-				"login": map[string]any{
-					"href": fakeUAAServer.URL,
-				},
-				"credhub": map[string]any{
-					"href": "",
-				},
-				"routing": map[string]any{
-					"href": "https://api.example.org/routing",
-				},
-				"logging": map[string]any{
-					"href": "wss://doppler.example.org:443",
-				},
-				"log_cache": map[string]any{
-					"href": "https://log-cache.example.org",
-				},
-				"log_stream": map[string]any{
-					"href": "https://log-stream.example.org",
-				},
-				"app_ssh": map[string]any{
-					"href": "ssh.example.org:2222",
-					"meta": map[string]any{
-						"host_key_fingerprint": "Y411oivJwZCUQnXHq83mdM5SKCK4ftyoSXI31RRe4Zs",
-						"oauth_client":         "ssh-proxy",
-					},
-				},
-			},
-		})
+		r.JSON(200, apiDiscovery(server.URL, fakeUAAServer.URL))
 	})
 
 	m.Action(r.Handle)
 	mux.Handle("/", m)
 
 	return server.URL
+}
+
+func apiDiscovery(apiURL, uaaURL string) map[string]any {
+	return map[string]any{
+		"links": map[string]any{
+			"cloud_controller_v2": map[string]any{
+				"href": apiURL + "/v2",
+				"meta": map[string]any{
+					"version": "2.155.0",
+				},
+			},
+			"cloud_controller_v3": map[string]any{
+				"href": apiURL + "/v3",
+				"meta": map[string]any{
+					"version": "3.90.0",
+				},
+			},
+			"network_policy_v0": map[string]any{
+				"href": "https://api.example.org/networking/v0/external",
+			},
+			"network_policy_v1": map[string]any{
+				"href": "https://api.example.org/networking/v1/external",
+			},
+			"uaa": map[string]any{
+				"href": uaaURL,
+			},
+			"login": map[string]any{
+				"href": uaaURL,
+			},
+			"credhub": map[string]any{
+				"href": "",
+			},
+			"routing": map[string]any{
+				"href": "https://api.example.org/routing",
+			},
+			"logging": map[string]any{
+				"href": "wss://doppler.example.org:443",
+			},
+			"log_cache": map[string]any{
+				"href": "https://log-cache.example.org",
+			},
+			"log_stream": map[string]any{
+				"href": "https://log-stream.example.org",
+			},
+			"app_ssh": map[string]any{
+				"href": "ssh.example.org:2222",
+				"meta": map[string]any{
+					"host_key_fingerprint": "Y411oivJwZCUQnXHq83mdM5SKCK4ftyoSXI31RRe4Zs",
+					"oauth_client":         "ssh-proxy",
+				},
+			},
+		},
+	}
 }
 
 func Teardown() {

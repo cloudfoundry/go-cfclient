@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/stretchr/testify/require"
 
@@ -36,7 +37,7 @@ func TestApps(t *testing.T) {
 				PostForm: `{"environment_variables":{"FOO":"BAR"},"name":"my-app","relationships":{"space":{"data":{"guid":"space-guid"}}}}`,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewAppCreate("my-app", "space-guid")
 				r.EnvironmentVariables = map[string]string{"FOO": "BAR"}
 				return c.Applications.Create(context.Background(), r)
@@ -51,7 +52,7 @@ func TestApps(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Delete(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -64,8 +65,8 @@ func TestApps(t *testing.T) {
 				Output:      g.Paged([]string{app1, app2}),
 				Status:      http.StatusOK},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewAppListOptions()
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewAppListOptions()
 				opts.Names.EqualTo("spring-music")
 				return c.Applications.First(context.Background(), opts)
 			},
@@ -78,12 +79,12 @@ func TestApps(t *testing.T) {
 				QueryString: "names=spring-music&page=1&per_page=50",
 				Output:      g.Paged([]string{}),
 				Status:      http.StatusOK},
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewAppListOptions()
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewAppListOptions()
 				opts.Names.EqualTo("spring-music")
 				app, err := c.Applications.First(context.Background(), opts)
 				require.Nil(t, app)
-				require.Same(t, ErrNoResultsReturned, err)
+				require.Same(t, client.ErrNoResultsReturned, err)
 				return nil, nil
 			},
 		},
@@ -95,7 +96,7 @@ func TestApps(t *testing.T) {
 				Output:   g.Single(app1),
 				Status:   http.StatusOK},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Get(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -108,7 +109,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: appEnvironmentExpected,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.GetEnvironment(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -121,7 +122,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: `{ "RAILS_ENV": "production", "DEBUG": "false" }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				falseVar := "false"
 				return c.Applications.SetEnvironmentVariables(context.Background(),
 					"1cb006ee-fb05-47e1-b541-c34179ddc446",
@@ -141,7 +142,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: `{ "RAILS_ENV": "production", "SOME_BOOLEAN": "true", "SOME_FLOAT64": "10.4", "SOME_INT": "5" }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.GetEnvironmentVariables(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -154,7 +155,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: appSSH,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.SSHEnabled(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -167,7 +168,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: appPermission,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Permissions(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -179,7 +180,7 @@ func TestApps(t *testing.T) {
 				Output:   g.Paged([]string{app1, app2}, []string{app3, app4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(app1, app2, app3, app4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.ListAll(context.Background(), nil)
 			},
 		},
@@ -200,7 +201,7 @@ func TestApps(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(app1, app2, app3, app4),
 			Expected2: g.Array(space1, space2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Applications.ListIncludeSpacesAll(context.Background(), nil)
 			},
 		},
@@ -223,7 +224,7 @@ func TestApps(t *testing.T) {
 			Expected:  g.Array(app1, app2, app3, app4),
 			Expected2: g.Array(space1, space2),
 			Expected3: g.Array(org),
-			Action3: func(c *Client, t *testing.T) (any, any, any, error) {
+			Action3: func(c *client.Client, t *testing.T) (any, any, any, error) {
 				return c.Applications.ListIncludeSpacesAndOrganizationsAll(context.Background(), nil)
 			},
 		},
@@ -236,8 +237,8 @@ func TestApps(t *testing.T) {
 				Output:      g.Paged([]string{app1}),
 				Status:      http.StatusOK},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewAppListOptions()
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewAppListOptions()
 				opts.Names.EqualTo("spring-music-124")
 				return c.Applications.Single(context.Background(), opts)
 			},
@@ -250,12 +251,12 @@ func TestApps(t *testing.T) {
 				QueryString: "names=spring-music&page=1&per_page=50",
 				Output:      g.Paged([]string{app1, app2}),
 				Status:      http.StatusOK},
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewAppListOptions()
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewAppListOptions()
 				opts.Names.EqualTo("spring-music")
 				app, err := c.Applications.Single(context.Background(), opts)
 				require.Nil(t, app)
-				require.Same(t, ErrExactlyOneResultNotReturned, err)
+				require.Same(t, client.ErrExactlyOneResultNotReturned, err)
 				return nil, nil
 			},
 		},
@@ -268,7 +269,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Start(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -281,7 +282,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Stop(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -294,7 +295,7 @@ func TestApps(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.Restart(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -307,7 +308,7 @@ func TestApps(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Applications.ClearBuildpackCache(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446")
 			},
 		},
@@ -321,7 +322,7 @@ func TestApps(t *testing.T) {
 				PostForm: `{ "name": "new_name", "lifecycle": { "type": "buildpack", "data": { "buildpacks": ["java_offline"] }}}`,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.AppUpdate{
 					Name: "new_name",
 					Lifecycle: &resource.Lifecycle{
@@ -344,7 +345,7 @@ func TestApps(t *testing.T) {
 				PostForm: `{"name":"cnb-app","lifecycle":{"type":"cnb","data":{"buildpacks":["paketo-buildpacks/go"],"stack":"cflinuxfs4"}},"relationships":{"space":{"data":{"guid":"space-guid"}}}}`,
 			},
 			Expected: app1,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewAppCreate("cnb-app", "space-guid")
 				r.Lifecycle = &resource.Lifecycle{
 					Type: "cnb",

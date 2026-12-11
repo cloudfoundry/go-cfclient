@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -42,7 +43,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				  }`,
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceRouteBindingCreate("7304bc3c-7010-11ea-8840-48bf6bec2d78",
 					"e0e4417c-74ee-11ea-a604-48bf6bec2d78")
 				return c.ServiceRouteBindings.Create(context.Background(), r)
@@ -72,7 +73,7 @@ func TestServiceRouteBindings(t *testing.T) {
 			},
 			Expected:  "",
 			Expected2: svcRouteBinding,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				r := resource.NewServiceRouteBindingCreate("7304bc3c-7010-11ea-8840-48bf6bec2d78",
 					"e0e4417c-74ee-11ea-a604-48bf6bec2d78")
 				return c.ServiceRouteBindings.Create(context.Background(), r)
@@ -86,7 +87,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Status:   http.StatusNoContent,
 			},
 			Expected: "",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceRouteBindings.Delete(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -99,7 +100,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceRouteBindings.Delete(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -111,7 +112,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Output:   g.Single(svcRouteBinding),
 				Status:   http.StatusOK},
 			Expected: svcRouteBinding,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceRouteBindings.Get(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -128,7 +129,7 @@ func TestServiceRouteBindings(t *testing.T) {
 			},
 			Expected:  svcRouteBinding,
 			Expected2: route,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceRouteBindings.GetIncludeRoute(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -145,7 +146,7 @@ func TestServiceRouteBindings(t *testing.T) {
 			},
 			Expected:  svcRouteBinding,
 			Expected2: si,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceRouteBindings.GetIncludeServiceInstance(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -162,7 +163,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Status: http.StatusOK,
 			},
 			Expected: `{ "foo": "bar", "foz": "baz" }`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceRouteBindings.GetParameters(context.Background(), "3458647f-8358-4427-9a64-9f90392b02f7")
 			},
 		},
@@ -174,7 +175,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Output:   g.Paged([]string{svcRouteBinding}, []string{svcRouteBinding2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(svcRouteBinding, svcRouteBinding2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.ServiceRouteBindings.ListAll(context.Background(), nil)
 			},
 		},
@@ -194,7 +195,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(svcRouteBinding, svcRouteBinding2, svcRouteBinding3, svcRouteBinding4),
 			Expected2: g.Array(route),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceRouteBindings.ListIncludeRoutesAll(context.Background(), nil)
 			},
 		},
@@ -214,7 +215,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(svcRouteBinding, svcRouteBinding2, svcRouteBinding3, svcRouteBinding4),
 			Expected2: g.Array(si),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.ServiceRouteBindings.ListIncludeServiceInstancesAll(context.Background(), nil)
 			},
 		},
@@ -233,7 +234,7 @@ func TestServiceRouteBindings(t *testing.T) {
 				  }`,
 			},
 			Expected: svcRouteBinding,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.ServiceRouteBindingUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").

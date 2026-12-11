@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -29,7 +30,7 @@ func TestDeployments(t *testing.T) {
 				PostForm: `{"relationships":{"app":{"data":{"guid":"305cea31-5a44-45ca-b51b-e89c7a8ef8b2"}}}, "droplet": {"guid": "c2941033-4575-486d-bf2c-3ae49e8b4ca1"}}`,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewDeploymentCreate("305cea31-5a44-45ca-b51b-e89c7a8ef8b2")
 				r.Droplet = &resource.Relationship{
 					GUID: "c2941033-4575-486d-bf2c-3ae49e8b4ca1",
@@ -47,7 +48,7 @@ func TestDeployments(t *testing.T) {
 				PostForm: `{"relationships":{"app":{"data":{"guid":"305cea31-5a44-45ca-b51b-e89c7a8ef8b2"}}}, "revision": {"guid": "d95d8024-8665-4aac-97ea-3c08373e233e"}}`,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewDeploymentCreate("305cea31-5a44-45ca-b51b-e89c7a8ef8b2")
 				r.Revision = &resource.DeploymentRevision{
 					GUID: "d95d8024-8665-4aac-97ea-3c08373e233e",
@@ -65,7 +66,7 @@ func TestDeployments(t *testing.T) {
 				PostForm: `{"relationships":{"app":{"data":{"guid":"305cea31-5a44-45ca-b51b-e89c7a8ef8b2"}}},"droplet":{"guid":"c2941033-4575-486d-bf2c-3ae49e8b4ca1"},"strategy":"rolling","options":{"max_in_flight":3,"web_instances":5}}`,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				maxInFlight, webInstances := 3, 5
 				r := resource.NewDeploymentCreate("305cea31-5a44-45ca-b51b-e89c7a8ef8b2")
 				r.Droplet = &resource.Relationship{GUID: "c2941033-4575-486d-bf2c-3ae49e8b4ca1"}
@@ -87,7 +88,7 @@ func TestDeployments(t *testing.T) {
 				PostForm: `{"relationships":{"app":{"data":{"guid":"305cea31-5a44-45ca-b51b-e89c7a8ef8b2"}}},"droplet":{"guid":"c2941033-4575-486d-bf2c-3ae49e8b4ca1"},"strategy":"canary","options":{"max_in_flight":2,"web_instances":4,"canary":{"steps":[{"instance_weight":10},{"instance_weight":20}]}}}`,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				maxInFlight, webInstances := 2, 4
 				r := resource.NewDeploymentCreate("305cea31-5a44-45ca-b51b-e89c7a8ef8b2")
 				r.Droplet = &resource.Relationship{GUID: "c2941033-4575-486d-bf2c-3ae49e8b4ca1"}
@@ -107,7 +108,7 @@ func TestDeployments(t *testing.T) {
 		},
 		{
 			Description: "Create deployment with revision and droplet",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewDeploymentCreate("305cea31-5a44-45ca-b51b-e89c7a8ef8b2")
 				r.Revision = &resource.DeploymentRevision{
 					GUID: "d95d8024-8665-4aac-97ea-3c08373e233e",
@@ -128,7 +129,7 @@ func TestDeployments(t *testing.T) {
 				Endpoint: "/v3/deployments/2b56dc7b-2a14-49ea-be29-ca182b14a998/actions/cancel",
 				Status:   http.StatusOK,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Deployments.Cancel(context.Background(), "2b56dc7b-2a14-49ea-be29-ca182b14a998")
 			},
 		},
@@ -139,7 +140,7 @@ func TestDeployments(t *testing.T) {
 				Endpoint: "/v3/deployments/2b56dc7b-2a14-49ea-be29-ca182b14a998/actions/continue",
 				Status:   http.StatusOK,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Deployments.Continue(context.Background(), "2b56dc7b-2a14-49ea-be29-ca182b14a998")
 			},
 		},
@@ -152,7 +153,7 @@ func TestDeployments(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Deployments.Get(context.Background(), "2b56dc7b-2a14-49ea-be29-ca182b14a998")
 			},
 		},
@@ -165,7 +166,7 @@ func TestDeployments(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(deployment),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				apps, _, err := c.Deployments.List(context.Background(), nil)
 				return apps, err
 			},
@@ -178,7 +179,7 @@ func TestDeployments(t *testing.T) {
 				Output:   g.Paged([]string{deployment, deployment2}, []string{deployment3, deployment4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(deployment, deployment2, deployment3, deployment4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Deployments.ListAll(context.Background(), nil)
 			},
 		},
@@ -192,7 +193,7 @@ func TestDeployments(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: deployment,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.DeploymentUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").

@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -32,7 +33,7 @@ func TestSpaceQuotas(t *testing.T) {
 				PostForm: `{ "data": [{ "guid": "ac79b04c-c9a2-488d-b830-3e5f26e600d1" }, { "guid": "284d7b6e-8447-40b3-8ab6-2b4926fca12d" }] }`,
 			},
 			Expected: `["ac79b04c-c9a2-488d-b830-3e5f26e600d1", "284d7b6e-8447-40b3-8ab6-2b4926fca12d"]`,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SpaceQuotas.Apply(context.Background(), "8a5955c0-d6fd-4f46-8e43-72a4dc35fb04", []string{
 					"ac79b04c-c9a2-488d-b830-3e5f26e600d1", "284d7b6e-8447-40b3-8ab6-2b4926fca12d",
 				})
@@ -57,7 +58,7 @@ func TestSpaceQuotas(t *testing.T) {
 				  }`,
 			},
 			Expected: spaceQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewSpaceQuotaCreate("my-space-quota", "d6f5727f-c8a1-4f8e-93fb-440888b3bef1")
 				return c.SpaceQuotas.Create(context.Background(), r)
 			},
@@ -71,7 +72,7 @@ func TestSpaceQuotas(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: spaceQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SpaceQuotas.Get(context.Background(), "8a5955c0-d6fd-4f46-8e43-72a4dc35fb04")
 			},
 		},
@@ -84,7 +85,7 @@ func TestSpaceQuotas(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SpaceQuotas.Delete(context.Background(), "8a5955c0-d6fd-4f46-8e43-72a4dc35fb04")
 			},
 		},
@@ -97,7 +98,7 @@ func TestSpaceQuotas(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(spaceQuota, spaceQuota2, spaceQuota3, spaceQuota4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.SpaceQuotas.ListAll(context.Background(), nil)
 			},
 		},
@@ -108,7 +109,7 @@ func TestSpaceQuotas(t *testing.T) {
 				Endpoint: "/v3/space_quotas/8a5955c0-d6fd-4f46-8e43-72a4dc35fb04/relationships/spaces/ac79b04c-c9a2-488d-b830-3e5f26e600d1",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.SpaceQuotas.Remove(context.Background(), "8a5955c0-d6fd-4f46-8e43-72a4dc35fb04", "ac79b04c-c9a2-488d-b830-3e5f26e600d1")
 			},
 		},
@@ -140,7 +141,7 @@ func TestSpaceQuotas(t *testing.T) {
 				  }`,
 			},
 			Expected: spaceQuota,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewSpaceQuotaUpdate().
 					WithName("don-quixote").
 					WithTotalMemoryInMB(5120).

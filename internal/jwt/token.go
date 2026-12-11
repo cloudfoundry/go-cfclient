@@ -1,6 +1,7 @@
 package jwt
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -25,6 +26,8 @@ type tokenPayload struct {
 }
 
 type JWTAssertionTokenSource struct { // revive:disable-line:exported
+	// Context controls token requests for the lifetime of this source.
+	Context         context.Context
 	Assertion       string
 	ClientAssertion string
 	ClientID        string
@@ -136,7 +139,7 @@ func (s *JWTAssertionTokenSource) Token() (*oauth2.Token, error) {
 		data.Set("scope", strings.Join(s.Scopes, " "))
 	}
 
-	req, err := http.NewRequest("POST", s.TokenURL, strings.NewReader(data.Encode()))
+	req, err := http.NewRequestWithContext(s.Context, http.MethodPost, s.TokenURL, strings.NewReader(data.Encode()))
 	if err != nil {
 		return nil, fmt.Errorf("token request object creation failed: %w", err)
 	}
@@ -157,7 +160,10 @@ func (s *JWTAssertionTokenSource) Token() (*oauth2.Token, error) {
 		}
 	}()
 
-	body, _ := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("reading token response failed: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("token request failed: %s", body)
 	}

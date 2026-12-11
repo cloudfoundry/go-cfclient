@@ -1,23 +1,24 @@
-package client
+package client_test
 
 import (
 	"testing"
 	"time"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/stretchr/testify/require"
 )
 
 var CustomStagingErr = "StagingError - Staging error: Start command not specified"
 
 func TestNewPollingOptions(t *testing.T) {
-	opts := NewPollingOptions()
+	opts := client.NewPollingOptions()
 	require.Equal(t, "FAILED", opts.FailedState)
 	require.Equal(t, time.Minute*5, opts.Timeout)
 	require.Equal(t, time.Second, opts.CheckInterval)
 }
 
 func TestPollForStateOrTimeout(t *testing.T) {
-	noWaitOpts := NewPollingOptions()
+	noWaitOpts := client.NewPollingOptions()
 	noWaitOpts.Timeout = time.Second
 	noWaitOpts.CheckInterval = time.Millisecond
 
@@ -31,13 +32,13 @@ func TestPollForStateOrTimeout(t *testing.T) {
 		return "PROCESSING", "", nil
 	}
 
-	err := PollForStateOrTimeout(failedFn, "NOPE", noWaitOpts)
+	err := client.PollForStateOrTimeout(failedFn, "NOPE", noWaitOpts)
 	require.Error(t, err)
 	require.Equal(t, "received state FAILED while waiting for async process: "+CustomStagingErr, err.Error())
 
-	err = PollForStateOrTimeout(successFn, "SUCCESS", noWaitOpts)
+	err = client.PollForStateOrTimeout(successFn, "SUCCESS", noWaitOpts)
 	require.NoError(t, err)
 
-	err = PollForStateOrTimeout(timeoutFn, "SUCCESS", noWaitOpts)
-	require.Equal(t, ErrAsyncProcessTimeout, err)
+	err = client.PollForStateOrTimeout(timeoutFn, "SUCCESS", noWaitOpts)
+	require.Equal(t, client.ErrAsyncProcessTimeout, err)
 }

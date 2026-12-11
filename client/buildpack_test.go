@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -34,7 +35,7 @@ func TestBuildpacks(t *testing.T) {
 				  }`,
 			},
 			Expected: buildpack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewBuildpackCreate("ruby_buildpack").
 					WithEnabled(true).
 					WithPosition(42).
@@ -50,7 +51,7 @@ func TestBuildpacks(t *testing.T) {
 				Endpoint: "/v3/buildpacks/6f3c68d0-e119-4ca2-8ce4-83661ad6e0eb",
 				Status:   http.StatusAccepted,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Buildpacks.Delete(context.Background(), "6f3c68d0-e119-4ca2-8ce4-83661ad6e0eb")
 			},
 		},
@@ -62,7 +63,7 @@ func TestBuildpacks(t *testing.T) {
 				Output:   g.Single(buildpack),
 				Status:   http.StatusOK},
 			Expected: buildpack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Buildpacks.Get(context.Background(), "6f3c68d0-e119-4ca2-8ce4-83661ad6e0eb")
 			},
 		},
@@ -74,7 +75,7 @@ func TestBuildpacks(t *testing.T) {
 				Output:   g.Paged([]string{buildpack, buildpack2}, []string{buildpack3, buildpack4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(buildpack, buildpack2, buildpack3, buildpack4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Buildpacks.ListAll(context.Background(), nil)
 			},
 		},
@@ -91,7 +92,7 @@ func TestBuildpacks(t *testing.T) {
 							}`,
 			},
 			Expected: buildpack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewBuildpackUpdate().
 					WithPosition(1).
 					WithStack("cflinuxfs4")
@@ -109,7 +110,7 @@ func TestBuildpacks(t *testing.T) {
 			},
 			Expected:  "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			Expected2: buildpack,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				zipFile := strings.NewReader("bp")
 				return c.Buildpacks.Upload(context.Background(), "6f3c68d0-e119-4ca2-8ce4-83661ad6e0eb", "buildpack.zip", zipFile)
 			},
