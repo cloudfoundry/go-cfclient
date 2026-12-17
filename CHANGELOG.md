@@ -1,5 +1,23 @@
 # Changelog
 
+## [v3.1.0]
+
+This release adds programmatic app restaging, fixes UAA client assertion authentication, and removes the production client’s dependency on test helpers.
+
+### Added
+- App restaging. Use `operation.NewAppRestageOperation(cf).Restage(ctx, appGUID)` to restage an app from Go. The operation stages the app’s package, waits for the build to complete, and restarts the app with the newly staged droplet. #519
+
+### Fixed
+- UAA client assertion authentication. The client_credentials grant now sends the JWT configured with config.ClientAssertion to UAA. Assertion-based token requests also honor context cancellation, including while reading the response body. #521
+
+### Upgrade notes
+- Test helpers moved out of the production client. Importing client no longer pulls in testutil and its dependencies. The exported test helpers client.RouteTest and client.ExecuteTests were removed. Downstream tests that reference either symbol will need to replace it. #521
+
+## [v3.0.0]
+
+No Changes.
+
+
 ## [v3.0.0-beta.2]
 
 ### Added
