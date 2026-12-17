@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -29,7 +30,7 @@ func TestStacks(t *testing.T) {
 				PostForm: `{ "name": "my-stack", "description": "Here is my stack!" }`,
 			},
 			Expected: stack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				stackDescription := "Here is my stack!"
 				r := &resource.StackCreate{
 					Name:        "my-stack",
@@ -48,7 +49,7 @@ func TestStacks(t *testing.T) {
 				PostForm: `{ "name": "my-stack", "description": "Here is my stack!", "state": "ACTIVE", "state_reason": "Stack is fully available" }`,
 			},
 			Expected: stackWithState,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				stackDescription := "Here is my stack!"
 				stackState := "ACTIVE"
 				stackStateReason := "Stack is fully available"
@@ -68,7 +69,7 @@ func TestStacks(t *testing.T) {
 				Endpoint: "/v3/stacks/88db2b75-671f-4e4b-a19a-7db992366595",
 				Status:   http.StatusAccepted,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Stacks.Delete(context.Background(), "88db2b75-671f-4e4b-a19a-7db992366595")
 			},
 		},
@@ -80,7 +81,7 @@ func TestStacks(t *testing.T) {
 				Output:   g.Single(stack),
 				Status:   http.StatusOK},
 			Expected: stack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Stacks.Get(context.Background(), "88db2b75-671f-4e4b-a19a-7db992366595")
 			},
 		},
@@ -92,7 +93,7 @@ func TestStacks(t *testing.T) {
 				Output:   g.Single(stackWithState),
 				Status:   http.StatusOK},
 			Expected: stackWithState,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Stacks.Get(context.Background(), "88db2b75-671f-4e4b-a19a-7db992366595")
 			},
 		},
@@ -104,7 +105,7 @@ func TestStacks(t *testing.T) {
 				Output:   g.Paged([]string{stack}, []string{stack2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(stack, stack2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Stacks.ListAll(context.Background(), nil)
 			},
 		},
@@ -116,7 +117,7 @@ func TestStacks(t *testing.T) {
 				Output:   g.Paged([]string{stackWithState}, []string{stackWithState2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(stackWithState, stackWithState2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Stacks.ListAll(context.Background(), nil)
 			},
 		},
@@ -128,7 +129,7 @@ func TestStacks(t *testing.T) {
 				Output:   g.Paged([]string{app}, []string{app2}),
 				Status:   http.StatusOK},
 			Expected: g.Array(app, app2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Stacks.ListAppsOnStackAll(context.Background(), "88db2b75-671f-4e4b-a19a-7db992366595", nil)
 			},
 		},
@@ -142,7 +143,7 @@ func TestStacks(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": { "key": "value" }, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: stack,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.StackUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -161,7 +162,7 @@ func TestStacks(t *testing.T) {
 				PostForm: `{ "state": "DEPRECATED", "state_reason": "Stack deprecated and will be removed" }`,
 			},
 			Expected: stackWithState2,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				state := "DEPRECATED"
 				stateReason := "Stack deprecated and will be removed"
 				r := &resource.StackUpdate{

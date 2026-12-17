@@ -1,4 +1,4 @@
-package client
+package client_test
 
 import (
 	"encoding/json"
@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/config"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -18,10 +19,10 @@ type RouteTest struct {
 	Expected    string
 	Expected2   string
 	Expected3   string
-	Action      func(c *Client, t *testing.T) (any, error)
-	Action2     func(c *Client, t *testing.T) (any, any, error)
-	Action3     func(c *Client, t *testing.T) (any, any, any, error)
-	Action4     func(c *Client, t *testing.T) (any, any, any, any, error)
+	Action      func(c *client.Client, t *testing.T) (any, error)
+	Action2     func(c *client.Client, t *testing.T) (any, any, error)
+	Action3     func(c *client.Client, t *testing.T) (any, any, any, error)
+	Action4     func(c *client.Client, t *testing.T) (any, any, any, any, error)
 }
 
 func ExecuteTests(tests []RouteTest, t *testing.T) {
@@ -35,7 +36,7 @@ func ExecuteTests(tests []RouteTest, t *testing.T) {
 			}
 
 			c, _ := config.New(serverURL, config.Token("", "fake-refresh-token"))
-			cl, err := New(c)
+			cl, err := client.New(c)
 			require.NoError(t, err, details)
 
 			assertEq := func(t *testing.T, expected string, obj any) {

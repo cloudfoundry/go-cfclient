@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -26,7 +27,7 @@ func TestTasks(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: task,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Tasks.Cancel(context.Background(), "d9442132-4669-49f7-a3c5-8fa8d1150504")
 			},
 		},
@@ -40,7 +41,7 @@ func TestTasks(t *testing.T) {
 				PostForm: `{ "command": "rake db:migrate" }`,
 			},
 			Expected: task,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := resource.NewTaskCreateWithCommand("rake db:migrate")
 				return c.Tasks.Create(context.Background(), "631b46a1-c3b6-4599-9659-72c9fd54817f", r)
 			},
@@ -53,7 +54,7 @@ func TestTasks(t *testing.T) {
 				Output:   g.Single(task),
 				Status:   http.StatusOK},
 			Expected: task,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Tasks.Get(context.Background(), "d9442132-4669-49f7-a3c5-8fa8d1150504")
 			},
 		},
@@ -65,7 +66,7 @@ func TestTasks(t *testing.T) {
 				Output:   g.Paged([]string{task, task2}, []string{task3, task4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(task, task2, task3, task4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Tasks.ListAll(context.Background(), nil)
 			},
 		},
@@ -77,7 +78,7 @@ func TestTasks(t *testing.T) {
 				Output:   g.Paged([]string{task, task2}, []string{task3, task4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(task, task2, task3, task4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Tasks.ListForAppAll(context.Background(), "631b46a1-c3b6-4599-9659-72c9fd54817f", nil)
 			},
 		},
@@ -91,7 +92,7 @@ func TestTasks(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": { "key": "value" }, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: task,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.TaskUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").

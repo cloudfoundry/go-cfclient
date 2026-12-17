@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -28,7 +29,7 @@ func TestDomains(t *testing.T) {
 				PostForm: `{ "name": "foo.example.org", "internal": true }`,
 			},
 			Expected: domain,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				internal := true
 				r := resource.NewDomainCreate("foo.example.org")
 				r.Internal = &internal
@@ -44,7 +45,7 @@ func TestDomains(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Domains.Delete(context.Background(), "f666ffc5-106e-4fda-b56f-568b5cf3ae9f")
 			},
 		},
@@ -56,7 +57,7 @@ func TestDomains(t *testing.T) {
 				Output:   g.Single(domain),
 				Status:   http.StatusOK},
 			Expected: domain,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Domains.Get(context.Background(), "f666ffc5-106e-4fda-b56f-568b5cf3ae9f")
 			},
 		},
@@ -69,8 +70,8 @@ func TestDomains(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(domain),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				apps, _, err := c.Domains.List(context.Background(), NewDomainListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				apps, _, err := c.Domains.List(context.Background(), client.NewDomainListOptions())
 				return apps, err
 			},
 		},
@@ -82,7 +83,7 @@ func TestDomains(t *testing.T) {
 				Output:   g.Paged([]string{domain, domain2}, []string{domain3, domain4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(domain, domain2, domain3, domain4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Domains.ListAll(context.Background(), nil)
 			},
 		},
@@ -95,8 +96,8 @@ func TestDomains(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(domain),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				apps, _, err := c.Domains.ListForOrganization(context.Background(), "3a5f687b-2ce8-4ade-be75-8eca99b0db8b", NewDomainListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				apps, _, err := c.Domains.ListForOrganization(context.Background(), "3a5f687b-2ce8-4ade-be75-8eca99b0db8b", client.NewDomainListOptions())
 				return apps, err
 			},
 		},
@@ -110,7 +111,7 @@ func TestDomains(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": {"key": "value"}, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: domain,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.DomainUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").
@@ -128,7 +129,7 @@ func TestDomains(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: sharedDomains,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Domains.Share(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446", "3a5f687b-2ce8-4ade-be75-8eca99b0db8b")
 			},
 		},
@@ -139,7 +140,7 @@ func TestDomains(t *testing.T) {
 				Endpoint: "/v3/domains/1cb006ee-fb05-47e1-b541-c34179ddc446/relationships/shared_organizations/3a5f687b-2ce8-4ade-be75-8eca99b0db8b",
 				Status:   http.StatusNoContent,
 			},
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return nil, c.Domains.UnShare(context.Background(), "1cb006ee-fb05-47e1-b541-c34179ddc446", "3a5f687b-2ce8-4ade-be75-8eca99b0db8b")
 			},
 		},

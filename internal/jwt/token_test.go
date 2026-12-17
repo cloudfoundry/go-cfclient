@@ -1,6 +1,7 @@
 package jwt
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -61,6 +62,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:         context.Background(),
 			Assertion:       validAssertionToken,
 			ClientAssertion: validAssertionToken,
 			ClientID:        "test-client-id",
@@ -78,6 +80,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken,
 			TokenURL:  ts.URL,
 		}
@@ -90,6 +93,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken + `additional.invalid.part`,
 			TokenURL:  ts.URL,
 		}
@@ -102,6 +106,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken + ` `,
 			TokenURL:  ts.URL,
 		}
@@ -114,6 +119,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:  context.Background(),
 			TokenURL: ts.URL,
 		}
 		_, err := src.Token()
@@ -123,6 +129,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken + ` `,
 		}
 		_, err := src.Token()
@@ -132,6 +139,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:         context.Background(),
 			ClientAssertion: validAssertionToken,
 			ClientID:        "test-client-id",
 			GrantType:       `client_credentials`,
@@ -145,6 +153,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"Bearer","expires_in":3600}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:         context.Background(),
 			ClientAssertion: validAssertionToken,
 			GrantType:       `client_credentials`,
 			TokenURL:        ts.URL,
@@ -156,6 +165,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"bearer","expires_in":3600,"refresh_token":"r-token"}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken,
 			TokenURL:  ts.URL,
 		}
@@ -176,6 +186,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"bearer","refresh_token":"r-token"}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken,
 			TokenURL:  ts.URL,
 		}
@@ -186,6 +197,7 @@ func TestTokenSource(t *testing.T) {
 		ts := mockServer(200, `{"access_token":"`+validToken+`","token_type":"bearer","expires_in":0,"refresh_token":"r-token"}`)
 		defer ts.Close()
 		src := &JWTAssertionTokenSource{
+			Context:   context.Background(),
 			Assertion: validAssertionToken,
 			TokenURL:  ts.URL,
 		}

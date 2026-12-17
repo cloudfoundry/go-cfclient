@@ -1,4 +1,4 @@
-package operation
+package operation_test
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 
 	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/config"
+	"github.com/cloudfoundry/go-cfclient/v3/operation"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
 	"github.com/stretchr/testify/require"
@@ -77,7 +78,7 @@ func TestRestageApp(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	restager := NewAppRestageOperation(cf)
+	restager := operation.NewAppRestageOperation(cf)
 	result, err := restager.Restage(context.Background(), app.GUID)
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -109,7 +110,7 @@ func TestRestageApp_PollStagingToStaged(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	restager := NewAppRestageOperation(cf)
+	restager := operation.NewAppRestageOperation(cf)
 	result, err := restager.Restage(context.Background(), app.GUID)
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -151,7 +152,7 @@ func TestRestageApp_FailedBuild(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	restager := NewAppRestageOperation(cf)
+	restager := operation.NewAppRestageOperation(cf)
 	_, err = restager.Restage(context.Background(), app.GUID)
 	require.Error(t, err)
 	require.True(t, strings.Contains(err.Error(), "FAILED"), "expected FAILED in error, got: %s", err)
@@ -194,7 +195,7 @@ func TestRestageApp_MissingDroplet(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	restager := NewAppRestageOperation(cf)
+	restager := operation.NewAppRestageOperation(cf)
 	_, err = restager.Restage(context.Background(), app.GUID)
 	require.Error(t, err)
 	require.True(t, strings.Contains(err.Error(), "no droplet GUID"), "expected 'no droplet GUID' in error, got: %s", err)

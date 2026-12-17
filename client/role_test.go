@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -49,7 +50,7 @@ func TestRoles(t *testing.T) {
 				}`,
 			},
 			Expected: role,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.CreateOrganizationRole(context.Background(), "ea77cd9e-a072-41e8-9d0b-b2e9180c50bf",
 					"0c03442d-c5ae-4661-a929-68f0eeb9ed9a", resource.OrganizationRoleAuditor)
 			},
@@ -78,7 +79,7 @@ func TestRoles(t *testing.T) {
 				}`,
 			},
 			Expected: role,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.CreateSpaceRole(context.Background(), "c0c8988d-2f97-4768-832a-677557f18174",
 					"0c03442d-c5ae-4661-a929-68f0eeb9ed9a", resource.SpaceRoleDeveloper)
 			},
@@ -108,7 +109,7 @@ func TestRoles(t *testing.T) {
 				}`,
 			},
 			Expected: role,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.CreateOrganizationRoleWithUsername(context.Background(), "ea77cd9e-a072-41e8-9d0b-b2e9180c50bf",
 					"test@gmail.com", resource.OrganizationRoleUser, "id.dbs")
 			},
@@ -137,7 +138,7 @@ func TestRoles(t *testing.T) {
 				}`,
 			},
 			Expected: role,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.CreateSpaceRoleWithUsername(context.Background(), "c0c8988d-2f97-4768-832a-677557f18174",
 					"test@gmail.com", resource.SpaceRoleManager, "")
 			},
@@ -151,7 +152,7 @@ func TestRoles(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.Delete(context.Background(), "211cc662-f86d-4559-a85d-fbfb010c480c")
 			},
 		},
@@ -163,7 +164,7 @@ func TestRoles(t *testing.T) {
 				Output:   g.Single(role),
 				Status:   http.StatusOK},
 			Expected: role,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.Get(context.Background(), "211cc662-f86d-4559-a85d-fbfb010c480c")
 			},
 		},
@@ -179,7 +180,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  role,
 			Expected2: g.Array(org, org2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.GetIncludeOrganizations(context.Background(), "211cc662-f86d-4559-a85d-fbfb010c480c")
 			},
 		},
@@ -195,7 +196,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  role,
 			Expected2: g.Array(space, space2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.GetIncludeSpaces(context.Background(), "211cc662-f86d-4559-a85d-fbfb010c480c")
 			},
 		},
@@ -211,7 +212,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  role,
 			Expected2: g.Array(user, user2, user3),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.GetIncludeUsers(context.Background(), "211cc662-f86d-4559-a85d-fbfb010c480c")
 			},
 		},
@@ -223,7 +224,7 @@ func TestRoles(t *testing.T) {
 				Output:   g.Paged([]string{role, role2}, []string{role3, role4}),
 				Status:   http.StatusOK},
 			Expected: g.Array(role, role2, role3, role4),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.Roles.ListAll(context.Background(), nil)
 			},
 		},
@@ -244,7 +245,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(role, role2, role3, role4),
 			Expected2: g.Array(org, org2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.ListIncludeOrganizationsAll(context.Background(), nil)
 			},
 		},
@@ -265,7 +266,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(role, role2, role3, role4),
 			Expected2: g.Array(space, space2, space3),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.ListIncludeSpacesAll(context.Background(), nil)
 			},
 		},
@@ -286,7 +287,7 @@ func TestRoles(t *testing.T) {
 				Status: http.StatusOK},
 			Expected:  g.Array(role, role2, role3, role4),
 			Expected2: g.Array(user, user2, user3),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.Roles.ListIncludeUsersAll(context.Background(), nil)
 			},
 		},

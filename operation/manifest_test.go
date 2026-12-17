@@ -1,8 +1,9 @@
-package operation
+package operation_test
 
 import (
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/operation"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v2"
 	yamlv3 "gopkg.in/yaml.v3"
@@ -68,8 +69,8 @@ const fullSpringMusicYamlV2 = `applications:
 
 func TestManifestMarshalling(t *testing.T) {
 	var numOfInstances uint = 2
-	m := &Manifest{
-		Applications: []*AppManifest{
+	m := &operation.Manifest{
+		Applications: []*operation.AppManifest{
 			{
 				Name:       "spring-music",
 				Buildpacks: []string{"java_buildpack_offline"},
@@ -77,14 +78,14 @@ func TestManifestMarshalling(t *testing.T) {
 					"SPRING_CLOUD_PROFILE": "dev",
 				},
 				NoRoute: false,
-				Routes: &AppManifestRoutes{
+				Routes: &operation.AppManifestRoutes{
 					{Route: "spring-music-egregious-porcupine-oa.apps.example.org"},
 				},
-				Services: &AppManifestServices{
+				Services: &operation.AppManifestServices{
 					{Name: "my-sql"},
 				},
 				Stack: "cflinuxfs3",
-				AppManifestProcess: AppManifestProcess{
+				AppManifestProcess: operation.AppManifestProcess{
 					HealthCheckType:         "http",
 					HealthCheckHTTPEndpoint: "/health",
 					Instances:               &numOfInstances,
@@ -101,14 +102,14 @@ func TestManifestMarshalling(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, fullSpringMusicYaml, string(b))
 
-	a := NewAppManifest("spring-music")
+	a := operation.NewAppManifest("spring-music")
 	a.Buildpacks = []string{"java_buildpack_offline"}
 	a.Memory = "1G"
 	a.NoRoute = true
 	a.Stack = "cflinuxfs3"
 
-	m = &Manifest{
-		Applications: []*AppManifest{a},
+	m = &operation.Manifest{
+		Applications: []*operation.AppManifest{a},
 	}
 	b, err = yaml.Marshal(&m)
 	require.NoError(t, err)
@@ -116,7 +117,7 @@ func TestManifestMarshalling(t *testing.T) {
 }
 
 func TestManifestUnMarshalling(t *testing.T) {
-	var m Manifest
+	var m operation.Manifest
 
 	err := yaml.Unmarshal([]byte(fullSpringMusicYamlV2), &m)
 	require.NoError(t, err)
@@ -143,11 +144,11 @@ func TestManifestUnMarshalling(t *testing.T) {
 
 func TestManifestLifecycle(t *testing.T) {
 	t.Run("Marshall with buildpack lifecycle", func(t *testing.T) {
-		m := &Manifest{
-			Applications: []*AppManifest{
+		m := &operation.Manifest{
+			Applications: []*operation.AppManifest{
 				{
 					Name:      "test-app",
-					Lifecycle: Buildpack,
+					Lifecycle: operation.Buildpack,
 				},
 			},
 		}
@@ -157,11 +158,11 @@ func TestManifestLifecycle(t *testing.T) {
 	})
 
 	t.Run("Marshall with docker lifecycle", func(t *testing.T) {
-		m := &Manifest{
-			Applications: []*AppManifest{
+		m := &operation.Manifest{
+			Applications: []*operation.AppManifest{
 				{
 					Name:      "test-app",
-					Lifecycle: Docker,
+					Lifecycle: operation.Docker,
 				},
 			},
 		}
@@ -171,11 +172,11 @@ func TestManifestLifecycle(t *testing.T) {
 	})
 
 	t.Run("Marshall with cnb lifecycle", func(t *testing.T) {
-		m := &Manifest{
-			Applications: []*AppManifest{
+		m := &operation.Manifest{
+			Applications: []*operation.AppManifest{
 				{
 					Name:      "test-app",
-					Lifecycle: CNB,
+					Lifecycle: operation.CNB,
 				},
 			},
 		}
@@ -185,8 +186,8 @@ func TestManifestLifecycle(t *testing.T) {
 	})
 
 	t.Run("Marshall without lifecycle (omitempty)", func(t *testing.T) {
-		m := &Manifest{
-			Applications: []*AppManifest{
+		m := &operation.Manifest{
+			Applications: []*operation.AppManifest{
 				{
 					Name: "test-app",
 				},
@@ -202,10 +203,10 @@ func TestManifestLifecycle(t *testing.T) {
 - name: test-app
   lifecycle: buildpack`
 
-		var m Manifest
+		var m operation.Manifest
 		err := yaml.Unmarshal([]byte(yamlData), &m)
 		require.NoError(t, err)
-		require.Equal(t, Buildpack, m.Applications[0].Lifecycle)
+		require.Equal(t, operation.Buildpack, m.Applications[0].Lifecycle)
 	})
 
 	t.Run("Unmarshall with docker lifecycle", func(t *testing.T) {
@@ -213,10 +214,10 @@ func TestManifestLifecycle(t *testing.T) {
 - name: test-app
   lifecycle: docker`
 
-		var m Manifest
+		var m operation.Manifest
 		err := yaml.Unmarshal([]byte(yamlData), &m)
 		require.NoError(t, err)
-		require.Equal(t, Docker, m.Applications[0].Lifecycle)
+		require.Equal(t, operation.Docker, m.Applications[0].Lifecycle)
 	})
 
 	t.Run("Unmarshall with cnb lifecycle", func(t *testing.T) {
@@ -224,19 +225,19 @@ func TestManifestLifecycle(t *testing.T) {
 - name: test-app
   lifecycle: cnb`
 
-		var m Manifest
+		var m operation.Manifest
 		err := yaml.Unmarshal([]byte(yamlData), &m)
 		require.NoError(t, err)
-		require.Equal(t, CNB, m.Applications[0].Lifecycle)
+		require.Equal(t, operation.CNB, m.Applications[0].Lifecycle)
 	})
 
 	t.Run("Unmarshall without lifecycle (empty)", func(t *testing.T) {
 		yamlData := `applications:
 - name: test-app`
 
-		var m Manifest
+		var m operation.Manifest
 		err := yaml.Unmarshal([]byte(yamlData), &m)
 		require.NoError(t, err)
-		require.Equal(t, AppLifecycle(""), m.Applications[0].Lifecycle)
+		require.Equal(t, operation.AppLifecycle(""), m.Applications[0].Lifecycle)
 	})
 }

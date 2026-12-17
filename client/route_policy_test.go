@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -39,7 +40,7 @@ func TestRoutePolicies(t *testing.T) {
 				}`,
 			},
 			Expected: routePolicy,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.RoutePolicyCreate{
 					Source: "1cb006ee-fb05-47e1-b541-c34179ddc446",
 					Relationships: resource.RoutePolicyRelationships{
@@ -67,7 +68,7 @@ func TestRoutePolicies(t *testing.T) {
 				RedirectLocation: "https://api.example.org/api/v3/jobs/c33a5caf-77e0-4d6e-b587-5555d339bc9a",
 			},
 			Expected: "c33a5caf-77e0-4d6e-b587-5555d339bc9a",
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.RoutePolicies.Delete(context.Background(), "c8dcf27f-39a3-466a-9cbf-1d3c31a43b93")
 			},
 		},
@@ -80,7 +81,7 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: routePolicy,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.RoutePolicies.Get(context.Background(), "c8dcf27f-39a3-466a-9cbf-1d3c31a43b93")
 			},
 		},
@@ -98,7 +99,7 @@ func TestRoutePolicies(t *testing.T) {
 			},
 			Expected:  routePolicy,
 			Expected2: route1,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.RoutePolicies.GetIncludeRoute(context.Background(), "c8dcf27f-39a3-466a-9cbf-1d3c31a43b93")
 			},
 		},
@@ -116,7 +117,7 @@ func TestRoutePolicies(t *testing.T) {
 			},
 			Expected:  routePolicy,
 			Expected2: app1,
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.RoutePolicies.GetIncludeSource(context.Background(), "c8dcf27f-39a3-466a-9cbf-1d3c31a43b93")
 			},
 		},
@@ -129,8 +130,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				policies, _, err := c.RoutePolicies.List(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				policies, _, err := c.RoutePolicies.List(context.Background(), client.NewRoutePolicyListOptions())
 				return policies, err
 			},
 		},
@@ -143,7 +144,7 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(routePolicy, routePolicy2),
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.RoutePolicies.ListAll(context.Background(), nil)
 			},
 		},
@@ -156,8 +157,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: "error",
-			Action: func(c *Client, t *testing.T) (any, error) {
-				_, err := c.RoutePolicies.First(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				_, err := c.RoutePolicies.First(context.Background(), client.NewRoutePolicyListOptions())
 				if err != nil {
 					return "error", nil
 				}
@@ -173,8 +174,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: routePolicy,
-			Action: func(c *Client, t *testing.T) (any, error) {
-				return c.RoutePolicies.First(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				return c.RoutePolicies.First(context.Background(), client.NewRoutePolicyListOptions())
 			},
 		},
 		{
@@ -186,8 +187,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: "error",
-			Action: func(c *Client, t *testing.T) (any, error) {
-				_, err := c.RoutePolicies.Single(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				_, err := c.RoutePolicies.Single(context.Background(), client.NewRoutePolicyListOptions())
 				if err != nil {
 					return "error", nil
 				}
@@ -203,8 +204,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: routePolicy,
-			Action: func(c *Client, t *testing.T) (any, error) {
-				return c.RoutePolicies.Single(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				return c.RoutePolicies.Single(context.Background(), client.NewRoutePolicyListOptions())
 			},
 		},
 		{
@@ -217,9 +218,9 @@ func TestRoutePolicies(t *testing.T) {
 				Status:      http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewRoutePolicyListOptions()
-				opts.RouteGUIDs = Filter{
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewRoutePolicyListOptions()
+				opts.RouteGUIDs = client.Filter{
 					Values: []string{"5a85c020-3e3d-42a5-a475-5084c5357e82"},
 				}
 				policies, _, err := c.RoutePolicies.List(context.Background(), opts)
@@ -236,9 +237,9 @@ func TestRoutePolicies(t *testing.T) {
 				Status:      http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewRoutePolicyListOptions()
-				opts.SpaceGUIDs = Filter{
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewRoutePolicyListOptions()
+				opts.SpaceGUIDs = client.Filter{
 					Values: []string{"33d27af8-788d-4de5-8f37-fb80d517f2ed"},
 				}
 				policies, _, err := c.RoutePolicies.List(context.Background(), opts)
@@ -255,9 +256,9 @@ func TestRoutePolicies(t *testing.T) {
 				Status:      http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewRoutePolicyListOptions()
-				opts.SourceGUIDs = Filter{
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewRoutePolicyListOptions()
+				opts.SourceGUIDs = client.Filter{
 					Values: []string{"1cb006ee-fb05-47e1-b541-c34179ddc446"},
 				}
 				policies, _, err := c.RoutePolicies.List(context.Background(), opts)
@@ -274,9 +275,9 @@ func TestRoutePolicies(t *testing.T) {
 				Status:      http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewRoutePolicyListOptions()
-				opts.Sources = Filter{
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewRoutePolicyListOptions()
+				opts.Sources = client.Filter{
 					Values: []string{"network_policy"},
 				}
 				policies, _, err := c.RoutePolicies.List(context.Background(), opts)
@@ -293,9 +294,9 @@ func TestRoutePolicies(t *testing.T) {
 				Status:      http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				opts := NewRoutePolicyListOptions()
-				opts.OrganizationGUIDs = Filter{
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				opts := client.NewRoutePolicyListOptions()
+				opts.OrganizationGUIDs = client.Filter{
 					Values: []string{"3a5f687b-2ce8-4ade-be75-8eca99b0db8b"},
 				}
 				policies, _, err := c.RoutePolicies.List(context.Background(), opts)
@@ -311,8 +312,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				policies, _, _, err := c.RoutePolicies.ListIncludeRoute(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				policies, _, _, err := c.RoutePolicies.ListIncludeRoute(context.Background(), client.NewRoutePolicyListOptions())
 				return policies, err
 			},
 		},
@@ -330,7 +331,7 @@ func TestRoutePolicies(t *testing.T) {
 			},
 			Expected:  g.Array(routePolicy, routePolicy2),
 			Expected2: g.Array(route1, route2),
-			Action2: func(c *Client, t *testing.T) (any, any, error) {
+			Action2: func(c *client.Client, t *testing.T) (any, any, error) {
 				return c.RoutePolicies.ListIncludeRouteAll(context.Background(), nil)
 			},
 		},
@@ -343,8 +344,8 @@ func TestRoutePolicies(t *testing.T) {
 				Status:   http.StatusOK,
 			},
 			Expected: g.Array(routePolicy),
-			Action: func(c *Client, t *testing.T) (any, error) {
-				policies, _, _, _, _, err := c.RoutePolicies.ListIncludeSource(context.Background(), NewRoutePolicyListOptions())
+			Action: func(c *client.Client, t *testing.T) (any, error) {
+				policies, _, _, _, _, err := c.RoutePolicies.ListIncludeSource(context.Background(), client.NewRoutePolicyListOptions())
 				return policies, err
 			},
 		},
@@ -362,7 +363,7 @@ func TestRoutePolicies(t *testing.T) {
 			},
 			Expected:  g.Array(routePolicy, routePolicy2),
 			Expected2: g.Array(app1, app2),
-			Action4: func(c *Client, t *testing.T) (any, any, any, any, error) {
+			Action4: func(c *client.Client, t *testing.T) (any, any, any, any, error) {
 				return c.RoutePolicies.ListIncludeSourceAll(context.Background(), nil)
 			},
 		},
@@ -376,7 +377,7 @@ func TestRoutePolicies(t *testing.T) {
 				PostForm: `{ "metadata": { "labels": {"key": "value"}, "annotations": {"note": "detailed information"}}}`,
 			},
 			Expected: routePolicy,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.RoutePolicyUpdate{
 					Metadata: resource.NewMetadata().
 						WithLabel("", "key", "value").

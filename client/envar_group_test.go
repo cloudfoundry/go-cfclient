@@ -1,10 +1,11 @@
-package client
+package client_test
 
 import (
 	"context"
 	"net/http"
 	"testing"
 
+	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 )
@@ -22,7 +23,7 @@ func TestEnvVarGroups(t *testing.T) {
 				Output:   g.Single(envVarGroup),
 				Status:   http.StatusOK},
 			Expected: envVarGroup,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				return c.EnvVarGroups.GetRunning(context.Background())
 			},
 		},
@@ -36,7 +37,7 @@ func TestEnvVarGroups(t *testing.T) {
 				PostForm: `{ "var": { "DEBUG": "false" }}`,
 			},
 			Expected: envVarGroup,
-			Action: func(c *Client, t *testing.T) (any, error) {
+			Action: func(c *client.Client, t *testing.T) (any, error) {
 				r := &resource.EnvVarGroupUpdate{
 					Var: map[string]string{
 						"DEBUG": "false",

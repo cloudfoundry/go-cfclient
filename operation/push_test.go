@@ -1,15 +1,16 @@
-package operation
+package operation_test
 
 import (
 	"context"
 	"fmt"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/cloudfoundry/go-cfclient/v3/client"
 	"github.com/cloudfoundry/go-cfclient/v3/config"
+	"github.com/cloudfoundry/go-cfclient/v3/operation"
 	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	"github.com/cloudfoundry/go-cfclient/v3/testutil"
 
@@ -103,6 +104,88 @@ func setupAppPushRoutes(t *testing.T, serverURL string, g *testutil.ObjectJSONGe
 	testutil.SetupMultiple(routes, t)
 }
 
+func newAPIHistoryMock(t *testing.T) (*testutil.ApiMockServer, string) {
+	t.Helper()
+	mock := testutil.NewApiMockServer()
+	apiURL := mock.Start()
+	t.Cleanup(mock.Stop)
+	return mock, apiURL
+}
+
+func mockJSON(mock *testutil.ApiMockServer, method, endpoint string, status int, output any, redirect string) {
+	mock.ApiServer.Mock(method, endpoint, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if redirect != "" {
+			w.Header().Set("Location", redirect)
+		}
+		w.WriteHeader(status)
+		switch body := output.(type) {
+		case string:
+			_, _ = w.Write([]byte(body))
+		case []string:
+			if len(body) > 0 {
+				_, _ = w.Write([]byte(body[0]))
+			}
+		}
+	}))
+}
+
+func historyRequest(t *testing.T, history []testutil.RequestHistoryEntry, method, endpoint string) testutil.RequestHistoryEntry {
+	t.Helper()
+	for _, entry := range history {
+		if entry.Method == method && entry.Endpoint == endpoint {
+			return entry
+		}
+	}
+	require.FailNow(t, "request not found", "%s %s", method, endpoint)
+	return testutil.RequestHistoryEntry{}
+}
+
+func setupAppPushHistoryMock(t *testing.T, g *testutil.ObjectJSONGenerator, org, space, job, app, pkg, build, droplet, dropletAssoc *testutil.JSONResource, finalAction string) (*testutil.ApiMockServer, string) {
+	mock, apiURL := newAPIHistoryMock(t)
+	mockJSON(mock, http.MethodGet, "/v3/organizations", http.StatusOK, g.SinglePaged(org.JSON), "")
+	mockJSON(mock, http.MethodGet, "/v3/spaces", http.StatusOK, g.SinglePaged(space.JSON), "")
+	mockJSON(mock, http.MethodPost, fmt.Sprintf("/v3/spaces/%s/actions/apply_manifest", space.GUID), http.StatusAccepted, g.SinglePaged(space.JSON), fmt.Sprintf("%s/v3/jobs/%s", apiURL, job.GUID))
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/jobs/%s", job.GUID), http.StatusOK, g.Single(job.JSON), "")
+	mockJSON(mock, http.MethodGet, "/v3/apps", http.StatusOK, g.SinglePaged(app.JSON), "")
+	mockJSON(mock, http.MethodPost, "/v3/packages", http.StatusCreated, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodPost, fmt.Sprintf("/v3/packages/%s/upload", pkg.GUID), http.StatusOK, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/packages/%s", pkg.GUID), http.StatusOK, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodPost, "/v3/builds", http.StatusCreated, g.Single(build.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/builds/%s", build.GUID), http.StatusOK, g.Single(build.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/packages/%s/droplets", pkg.GUID), http.StatusOK, g.SinglePaged(droplet.JSON), "")
+	mockJSON(mock, http.MethodPatch, fmt.Sprintf("/v3/apps/%s/relationships/current_droplet", app.GUID), http.StatusOK, g.Single(dropletAssoc.JSON), "")
+	mockJSON(mock, http.MethodPost, fmt.Sprintf("/v3/apps/%s/actions/%s", app.GUID, finalAction), http.StatusOK, g.Single(app.JSON), "")
+	return mock, apiURL
+}
+
+func setupRollingPushHistoryMock(t *testing.T, g *testutil.ObjectJSONGenerator, org, space, job, app, revision, pkg, build, droplet, dropletAssoc, deployment *testutil.JSONResource, deploymentResponses []string) (*testutil.ApiMockServer, string) {
+	mock, apiURL := newAPIHistoryMock(t)
+	mockJSON(mock, http.MethodGet, "/v3/organizations", http.StatusOK, g.SinglePaged(org.JSON), "")
+	mockJSON(mock, http.MethodGet, "/v3/spaces", http.StatusOK, g.SinglePaged(space.JSON), "")
+	mockJSON(mock, http.MethodPost, fmt.Sprintf("/v3/spaces/%s/actions/apply_manifest", space.GUID), http.StatusAccepted, g.SinglePaged(space.JSON), fmt.Sprintf("%s/v3/jobs/%s", apiURL, job.GUID))
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/jobs/%s", job.GUID), http.StatusOK, g.Single(job.JSON), "")
+	mockJSON(mock, http.MethodGet, "/v3/apps", http.StatusOK, g.SinglePaged(app.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/apps/%s/revisions/deployed", app.GUID), http.StatusOK, g.SinglePaged(revision.JSON), "")
+	mockJSON(mock, http.MethodPost, "/v3/packages", http.StatusCreated, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodPost, fmt.Sprintf("/v3/packages/%s/upload", pkg.GUID), http.StatusOK, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/packages/%s", pkg.GUID), http.StatusOK, g.Single(pkg.JSON), "")
+	mockJSON(mock, http.MethodPost, "/v3/builds", http.StatusCreated, g.Single(build.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/builds/%s", build.GUID), http.StatusOK, g.Single(build.JSON), "")
+	mockJSON(mock, http.MethodGet, fmt.Sprintf("/v3/packages/%s/droplets", pkg.GUID), http.StatusOK, g.SinglePaged(droplet.JSON), "")
+	mockJSON(mock, http.MethodPatch, fmt.Sprintf("/v3/apps/%s/relationships/current_droplet", app.GUID), http.StatusOK, g.Single(dropletAssoc.JSON), "")
+	mockJSON(mock, http.MethodPost, "/v3/deployments", http.StatusCreated, g.Single(deployment.JSON), "")
+	var deploymentCalls atomic.Int64
+	mock.ApiServer.Mock(http.MethodGet, fmt.Sprintf("/v3/deployments/%s", deployment.GUID), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		index := int(deploymentCalls.Add(1)) - 1
+		if index >= len(deploymentResponses) {
+			index = len(deploymentResponses) - 1
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(g.Single(deploymentResponses[index])[0]))
+	}))
+	return mock, apiURL
+}
+
 func TestAppPushStartsStoppedApp(t *testing.T) {
 	serverURL := testutil.SetupFakeAPIServer()
 	defer testutil.Teardown()
@@ -120,22 +203,22 @@ func TestAppPushStartsStoppedApp(t *testing.T) {
 
 	fakeAppZipReader := strings.NewReader("blah zip zip")
 	var numOfInstances uint = 2
-	manifest := &AppManifest{
+	manifest := &operation.AppManifest{
 		Name:       app.Name,
 		Buildpacks: []string{"java-buildpack-offline"},
 
-		AppManifestProcess: AppManifestProcess{
+		AppManifestProcess: operation.AppManifestProcess{
 			HealthCheckType:         "http",
 			HealthCheckHTTPEndpoint: "/health",
 			Instances:               &numOfInstances,
 			Memory:                  "1G",
 		},
-		Routes: &AppManifestRoutes{
+		Routes: &operation.AppManifestRoutes{
 			{
 				Route: "https://spring-music.cf.apps.example.org",
 			},
 		},
-		Services: &AppManifestServices{{Name: "spring-music-sql"}},
+		Services: &operation.AppManifestServices{{Name: "spring-music-sql"}},
 		Stack:    "cflinuxfs3",
 	}
 
@@ -145,9 +228,9 @@ func TestAppPushStartsStoppedApp(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	pusher := NewAppPushOperation(cf, org.Name, space.Name)
+	pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
 	// Invalid strategy
-	strategy := StrategyMode(10)
+	strategy := operation.StrategyMode(10)
 	pusher.WithStrategy(strategy)
 	_, err = pusher.Push(context.Background(), manifest, fakeAppZipReader)
 	require.NoError(t, err)
@@ -169,22 +252,22 @@ func TestAppPushRestartsRunningApp(t *testing.T) {
 
 	fakeAppZipReader := strings.NewReader("blah zip zip")
 	var numOfInstances uint = 2
-	manifest := &AppManifest{
+	manifest := &operation.AppManifest{
 		Name:       app.Name,
 		Buildpacks: []string{"java-buildpack-offline"},
 
-		AppManifestProcess: AppManifestProcess{
+		AppManifestProcess: operation.AppManifestProcess{
 			HealthCheckType:         "http",
 			HealthCheckHTTPEndpoint: "/health",
 			Instances:               &numOfInstances,
 			Memory:                  "1G",
 		},
-		Routes: &AppManifestRoutes{
+		Routes: &operation.AppManifestRoutes{
 			{
 				Route: "https://spring-music.cf.apps.example.org",
 			},
 		},
-		Services: &AppManifestServices{{Name: "spring-music-sql"}},
+		Services: &operation.AppManifestServices{{Name: "spring-music-sql"}},
 		Stack:    "cflinuxfs3",
 	}
 
@@ -194,70 +277,44 @@ func TestAppPushRestartsRunningApp(t *testing.T) {
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	pusher := NewAppPushOperation(cf, org.Name, space.Name)
-	strategy := StrategyMode(10)
+	pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
+	strategy := operation.StrategyMode(10)
 	pusher.WithStrategy(strategy)
 	_, err = pusher.Push(context.Background(), manifest, fakeAppZipReader)
 	require.NoError(t, err)
 }
 
 func TestDockerLifecycleBuildCreation(t *testing.T) {
-	serverURL := testutil.SetupFakeAPIServer()
-	defer testutil.Teardown()
-
 	g := testutil.NewObjectJSONGenerator()
+	org := g.Organization()
+	space := g.Space()
+	job := g.Job("COMPLETE")
+	app := g.Application()
+	pkg := g.PackageDocker()
 	build := g.Build("STAGED")
 	droplet := g.Droplet()
+	dropletAssoc := g.DropletAssociation()
 
-	manifest := &AppManifest{
-		Name: "test-docker-app",
-		Docker: &AppManifestDocker{
+	manifest := &operation.AppManifest{
+		Name:      app.Name,
+		Lifecycle: operation.Docker,
+		Docker: &operation.AppManifestDocker{
 			Image: "kennethreitz/httpbin",
 		},
 	}
 
-	// Create a docker package manually for testing
-	dockerPkg := &resource.Package{
-		Type: "docker",
-		Resource: resource.Resource{
-			GUID: "docker-package-guid",
-		},
-	}
-
-	// Mock the API calls for docker build creation
-	testutil.SetupMultiple([]testutil.MockRoute{
-		{
-			Method:   http.MethodPost,
-			Endpoint: "/v3/builds",
-			Output:   g.Single(build.JSON),
-			Status:   http.StatusCreated,
-			// Verify that the lifecycle data contains proper docker lifecycle structure
-			PostForm: `{"package":{"guid":"docker-package-guid"},"lifecycle":{"type":"docker","data":{}}}`,
-		},
-		{
-			Method:   http.MethodGet,
-			Endpoint: fmt.Sprintf("/v3/builds/%s", build.GUID),
-			Output:   g.Single(build.JSON),
-			Status:   http.StatusOK,
-		},
-		{
-			Method:   http.MethodGet,
-			Endpoint: "/v3/packages/docker-package-guid/droplets",
-			Output:   g.SinglePaged(droplet.JSON),
-			Status:   http.StatusOK,
-		},
-	}, t)
-
-	c, _ := config.New(serverURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
+	mock, apiURL := setupAppPushHistoryMock(t, g, org, space, job, app, pkg, build, droplet, dropletAssoc, "restart")
+	c, _ := config.New(apiURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
 	cf, err := client.New(c)
 	require.NoError(t, err)
 
-	pusher := NewAppPushOperation(cf, "", "")
+	pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
+	_, err = pusher.Push(context.Background(), manifest, strings.NewReader("docker source"))
+	require.NoError(t, err, "Docker lifecycle push should not fail")
 
-	// Test the buildDroplet method specifically with a docker package
-	resultDroplet, err := pusher.buildDroplet(context.Background(), dockerPkg, manifest)
-	require.NoError(t, err, "Docker lifecycle build should not fail")
-	require.NotNil(t, resultDroplet, "Docker lifecycle build should return a droplet")
+	history := mock.ApiServer.History()
+	buildRequest := historyRequest(t, history, http.MethodPost, "/v3/builds")
+	require.JSONEq(t, fmt.Sprintf(`{"package":{"guid":%q},"lifecycle":{"type":"docker","data":{}}}`, pkg.GUID), string(buildRequest.Body))
 }
 
 func TestUploadDockerPackagePassword(t *testing.T) {
@@ -266,57 +323,40 @@ func TestUploadDockerPackagePassword(t *testing.T) {
 		username         string
 		envPassword      string
 		dockerPassword   *string
-		expectedPostForm string
+		expectedPassword string
 	}{
-		{
-			name:             "uses CF_DOCKER_PASSWORD when no password is set on the operation",
-			username:         "user",
-			envPassword:      "env-secret",
-			expectedPostForm: `{"type":"docker","relationships":{"app":{"data":{"guid":"app-guid"}}},"data":{"image":"registry/image:latest","username":"user","password":"env-secret"}}`,
-		},
-		{
-			name:             "password set on the operation takes precedence over CF_DOCKER_PASSWORD",
-			username:         "user",
-			envPassword:      "env-secret",
-			dockerPassword:   testutil.StringPtr("op-secret"),
-			expectedPostForm: `{"type":"docker","relationships":{"app":{"data":{"guid":"app-guid"}}},"data":{"image":"registry/image:latest","username":"user","password":"op-secret"}}`,
-		},
-		{
-			name:             "empty password set on the operation does not fall back to CF_DOCKER_PASSWORD",
-			envPassword:      "env-secret",
-			dockerPassword:   testutil.StringPtr(""),
-			expectedPostForm: `{"type":"docker","relationships":{"app":{"data":{"guid":"app-guid"}}},"data":{"image":"registry/image:latest"}}`,
-		},
+		{name: "uses CF_DOCKER_PASSWORD when no password is set on the operation", username: "user", envPassword: "env-secret", expectedPassword: "env-secret"},
+		{name: "password set on the operation takes precedence over CF_DOCKER_PASSWORD", username: "user", envPassword: "env-secret", dockerPassword: testutil.StringPtr("op-secret"), expectedPassword: "op-secret"},
+		{name: "empty password set on the operation does not fall back to CF_DOCKER_PASSWORD", envPassword: "env-secret", dockerPassword: testutil.StringPtr(""), expectedPassword: ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("CF_DOCKER_PASSWORD", tt.envPassword)
-			serverURL := testutil.SetupFakeAPIServer()
-			defer testutil.Teardown()
-
 			g := testutil.NewObjectJSONGenerator()
-			pkg := g.PackageDocker()
-			testutil.Setup(testutil.MockRoute{
-				Method:   http.MethodPost,
-				Endpoint: "/v3/packages",
-				Output:   g.Single(pkg.JSON),
-				Status:   http.StatusCreated,
-				PostForm: tt.expectedPostForm,
-			}, t)
-
-			c, _ := config.New(serverURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
+			org, space, job := g.Organization(), g.Space(), g.Job("COMPLETE")
+			app, pkg := g.Application(), g.PackageDocker()
+			build, droplet, assoc := g.Build("STAGED"), g.Droplet(), g.DropletAssociation()
+			mock, apiURL := setupAppPushHistoryMock(t, g, org, space, job, app, pkg, build, droplet, assoc, "restart")
+			c, _ := config.New(apiURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
 			cf, err := client.New(c)
 			require.NoError(t, err)
-
-			pusher := NewAppPushOperation(cf, "", "")
+			pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
 			if tt.dockerPassword != nil {
 				pusher.WithDockerPassword(*tt.dockerPassword)
 			}
-			app := &resource.App{Resource: resource.Resource{GUID: "app-guid"}, Name: "test-docker-app"}
-			docker := &AppManifestDocker{Image: "registry/image:latest", Username: tt.username}
-
-			_, err = pusher.uploadDockerPackage(context.Background(), app, docker)
+			manifest := &operation.AppManifest{Name: app.Name, Lifecycle: operation.Docker, Docker: &operation.AppManifestDocker{Image: "registry/image:latest", Username: tt.username}}
+			_, err = pusher.Push(context.Background(), manifest, strings.NewReader("docker source"))
 			require.NoError(t, err)
+			entry := historyRequest(t, mock.ApiServer.History(), http.MethodPost, "/v3/packages")
+			expected := fmt.Sprintf(`{"type":"docker","relationships":{"app":{"data":{"guid":%q}}},"data":{"image":"registry/image:latest"`, app.GUID)
+			if tt.username != "" {
+				expected += fmt.Sprintf(`,"username":%q`, tt.username)
+			}
+			if tt.expectedPassword != "" {
+				expected += fmt.Sprintf(`,"password":%q`, tt.expectedPassword)
+			}
+			expected += "}}"
+			require.JSONEq(t, expected, string(entry.Body))
 		})
 	}
 }
@@ -375,28 +415,28 @@ func TestDockerLifecycleJSONMarshaling(t *testing.T) {
 func TestPushOperationLifecycleLogic(t *testing.T) {
 	tests := []struct {
 		name              string
-		manifestLifecycle AppLifecycle
-		docker            *AppManifestDocker
+		manifestLifecycle operation.AppLifecycle
+		docker            *operation.AppManifestDocker
 		expectedPackage   string // "docker" or "bits"
 		expectedLifecycle string // "docker", "buildpack", or "cnb"
 	}{
 		{
 			name:              "Explicit docker lifecycle",
-			manifestLifecycle: Docker,
-			docker:            &AppManifestDocker{Image: "nginx:latest"},
+			manifestLifecycle: operation.Docker,
+			docker:            &operation.AppManifestDocker{Image: "nginx:latest"},
 			expectedPackage:   "docker",
 			expectedLifecycle: "docker",
 		},
 		{
 			name:              "Explicit buildpack lifecycle",
-			manifestLifecycle: Buildpack,
+			manifestLifecycle: operation.Buildpack,
 			docker:            nil,
 			expectedPackage:   "bits",
 			expectedLifecycle: "buildpack",
 		},
 		{
 			name:              "Explicit CNB lifecycle",
-			manifestLifecycle: CNB,
+			manifestLifecycle: operation.CNB,
 			docker:            nil,
 			expectedPackage:   "bits",
 			expectedLifecycle: "cnb",
@@ -404,7 +444,7 @@ func TestPushOperationLifecycleLogic(t *testing.T) {
 		{
 			name:              "No lifecycle with docker",
 			manifestLifecycle: "",
-			docker:            &AppManifestDocker{Image: "nginx:latest"},
+			docker:            &operation.AppManifestDocker{Image: "nginx:latest"},
 			expectedPackage:   "docker",
 			expectedLifecycle: "fallback", // This would use app.Lifecycle.Type in actual code
 		},
@@ -419,7 +459,7 @@ func TestPushOperationLifecycleLogic(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			manifest := &AppManifest{
+			manifest := &operation.AppManifest{
 				Name:      "test-app",
 				Lifecycle: tt.manifestLifecycle,
 				Docker:    tt.docker,
@@ -428,7 +468,7 @@ func TestPushOperationLifecycleLogic(t *testing.T) {
 			// Test package type decision logic
 			var shouldUseDockerpPackage bool
 			if manifest.Lifecycle != "" {
-				shouldUseDockerpPackage = (manifest.Lifecycle == Docker)
+				shouldUseDockerpPackage = (manifest.Lifecycle == operation.Docker)
 			} else {
 				shouldUseDockerpPackage = (manifest.Docker != nil)
 			}
@@ -443,11 +483,11 @@ func TestPushOperationLifecycleLogic(t *testing.T) {
 			if manifest.Lifecycle != "" {
 				var lifecycleType string
 				switch manifest.Lifecycle {
-				case Docker:
+				case operation.Docker:
 					lifecycleType = "docker"
-				case CNB:
+				case operation.CNB:
 					lifecycleType = "cnb"
-				case Buildpack:
+				case operation.Buildpack:
 					fallthrough
 				default:
 					lifecycleType = "buildpack"
@@ -461,86 +501,53 @@ func TestPushOperationLifecycleLogic(t *testing.T) {
 	}
 }
 
-// TestWithRollingStrategy verifies that WithRollingStrategy is a functional option setter
-// that configures strategy, timeout, and checkInterval on AppPushOperation.
-func TestWithRollingStrategy(t *testing.T) {
-	c, _ := config.New("https://fake.api", config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
-	cf, _ := client.New(c)
-
-	pusher := NewAppPushOperation(cf, "org", "space")
-	pusher.WithRollingStrategy(10, 30)
-
-	require.Equal(t, StrategyRolling, pusher.strategy)
-	require.Equal(t, uint(10), pusher.timeout)
-	require.Equal(t, uint(30), pusher.checkInterval)
+func TestWithRollingStrategyUsesPublicDeploymentFlow(t *testing.T) {
+	g := testutil.NewObjectJSONGenerator()
+	org, space, job := g.Organization(), g.Space(), g.Job("COMPLETE")
+	app, revision := g.Application(), g.Revision()
+	pkg, build := g.Package("READY"), g.Build("STAGED")
+	droplet, assoc, deployment := g.Droplet(), g.DropletAssociation(), g.Deployment()
+	finalizedJSON := strings.Replace(deployment.JSON, `"value": "ACTIVE"`, `"value": "FINALIZED"`, 1)
+	finalizedJSON = strings.Replace(finalizedJSON, `"reason": "DEPLOYING"`, `"reason": "DEPLOYED"`, 1)
+	mock, apiURL := setupRollingPushHistoryMock(t, g, org, space, job, app, revision, pkg, build, droplet, assoc, deployment, []string{finalizedJSON})
+	c, _ := config.New(apiURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
+	cf, err := client.New(c)
+	require.NoError(t, err)
+	pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
+	pusher.WithRollingStrategy(10, 1)
+	instances := uint(2)
+	manifest := &operation.AppManifest{Name: app.Name, Buildpacks: []string{"go_buildpack"}, AppManifestProcess: operation.AppManifestProcess{Instances: &instances}}
+	_, err = pusher.Push(context.Background(), manifest, strings.NewReader("source"))
+	require.NoError(t, err)
+	history := mock.ApiServer.History()
+	historyRequest(t, history, http.MethodPost, "/v3/deployments")
+	historyRequest(t, history, http.MethodGet, fmt.Sprintf("/v3/deployments/%s", deployment.GUID))
 }
 
-// TestWaitForDeploymentTimeout verifies the timeout/checkInterval logic in waitForDeployment.
-// The mock returns FINALIZED immediately so the poll exits on the first tick.
-func TestWaitForDeploymentTimeout(t *testing.T) {
-	tests := []struct {
-		name              string
-		instances         uint
-		rollingTimeout    uint
-		rollingInterval   uint
-		wantTimeout       time.Duration
-		wantCheckInterval time.Duration
-	}{
-		{
-			name:              "default: instances * 1 minute",
-			instances:         2,
-			rollingInterval:   1, // speed up poll tick; does not affect timeout assertion
-			wantTimeout:       2 * time.Minute,
-			wantCheckInterval: 1 * time.Second,
-		},
-		{
-			name:              "default: zero instances falls back to 1 minute",
-			instances:         0,
-			rollingInterval:   1,
-			wantTimeout:       1 * time.Minute,
-			wantCheckInterval: 1 * time.Second,
-		},
-		{
-			name:              "WithRollingStrategy: p.timeout overrides instance-based default",
-			instances:         2,
-			rollingTimeout:    10,
-			rollingInterval:   1,
-			wantTimeout:       10 * time.Minute,
-			wantCheckInterval: 1 * time.Second,
-		},
+func TestRollingPushPollsDeploymentUntilFinalized(t *testing.T) {
+	g := testutil.NewObjectJSONGenerator()
+	org, space, job := g.Organization(), g.Space(), g.Job("COMPLETE")
+	app, revision := g.Application(), g.Revision()
+	pkg, build := g.Package("READY"), g.Build("STAGED")
+	droplet, assoc, deployment := g.Droplet(), g.DropletAssociation(), g.Deployment()
+	activeJSON := deployment.JSON
+	finalizedJSON := strings.Replace(activeJSON, `"value": "ACTIVE"`, `"value": "FINALIZED"`, 1)
+	finalizedJSON = strings.Replace(finalizedJSON, `"reason": "DEPLOYING"`, `"reason": "DEPLOYED"`, 1)
+	mock, apiURL := setupRollingPushHistoryMock(t, g, org, space, job, app, revision, pkg, build, droplet, assoc, deployment, []string{activeJSON, finalizedJSON})
+	c, _ := config.New(apiURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
+	cf, err := client.New(c)
+	require.NoError(t, err)
+	pusher := operation.NewAppPushOperation(cf, org.Name, space.Name)
+	pusher.WithRollingStrategy(10, 1)
+	instances := uint(1)
+	manifest := &operation.AppManifest{Name: app.Name, Buildpacks: []string{"go_buildpack"}, AppManifestProcess: operation.AppManifestProcess{Instances: &instances}}
+	_, err = pusher.Push(context.Background(), manifest, strings.NewReader("source"))
+	require.NoError(t, err)
+	count := 0
+	for _, entry := range mock.ApiServer.History() {
+		if entry.Method == http.MethodGet && entry.Endpoint == fmt.Sprintf("/v3/deployments/%s", deployment.GUID) {
+			count++
+		}
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			serverURL := testutil.SetupFakeAPIServer()
-			defer testutil.Teardown()
-
-			g := testutil.NewObjectJSONGenerator()
-			deployment := g.Deployment()
-
-			finalizedJSON := strings.Replace(deployment.JSON, `"value": "ACTIVE"`, `"value": "FINALIZED"`, 1)
-			finalizedJSON = strings.Replace(finalizedJSON, `"reason": "DEPLOYING"`, `"reason": "DEPLOYED"`, 1)
-
-			testutil.SetupMultiple([]testutil.MockRoute{
-				{
-					Method:   http.MethodGet,
-					Endpoint: fmt.Sprintf("/v3/deployments/%s", deployment.GUID),
-					Output:   g.Single(finalizedJSON),
-					Status:   http.StatusOK,
-				},
-			}, t)
-
-			c, _ := config.New(serverURL, config.Token("", "fake-refresh-token"), config.SkipTLSValidation())
-			cf, err := client.New(c)
-			require.NoError(t, err)
-
-			pusher := NewAppPushOperation(cf, "org", "space")
-			if tt.rollingTimeout > 0 || tt.rollingInterval > 0 {
-				pusher.WithRollingStrategy(tt.rollingTimeout, tt.rollingInterval)
-			}
-
-			err = pusher.waitForDeployment(context.Background(), deployment.GUID, tt.instances)
-			require.NoError(t, err)
-		})
-	}
+	require.Equal(t, 2, count)
 }

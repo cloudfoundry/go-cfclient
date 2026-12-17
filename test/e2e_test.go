@@ -1,6 +1,6 @@
 //go:build integration
 
-package test
+package test_test
 
 import (
 	"archive/zip"
