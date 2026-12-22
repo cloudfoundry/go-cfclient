@@ -5,8 +5,8 @@ import (
 
 	"github.com/cloudfoundry/go-cfclient/v3/operation"
 	"github.com/stretchr/testify/require"
-	"gopkg.in/yaml.v2"
-	yamlv3 "gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v2"
+	yamlv3 "go.yaml.in/yaml/v3"
 )
 
 const fullSpringMusicYaml = `applications:
