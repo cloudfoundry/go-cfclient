@@ -1,5 +1,5 @@
 package tools
 
 import (
-	_ "gopkg.in/yaml.v2"
+	_ "go.yaml.in/yaml/v2"
 )
